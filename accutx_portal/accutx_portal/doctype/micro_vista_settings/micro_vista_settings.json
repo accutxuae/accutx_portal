@@ -5,7 +5,7 @@
  "istable": 0,
  "issingle": 0,
  "engine": "InnoDB",
- "modified": "2026-12-15 00:00:00.000000",
+ "modified": "2026-12-15 17:00:00.000000",
  "owner": "Administrator",
  "track_changes": 1,
  "sort_field": "creation",
@@ -31,6 +31,18 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "validate_only",
+   "label": "Validate Only (do not send)",
+   "fieldtype": "Check",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "Ticked: invoices are only validated by Micro Vista. Untick to send them."
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "peppol_id",
    "label": "Peppol ID",
    "fieldtype": "Data",
@@ -38,25 +50,154 @@
    "read_only": 1
   },
   {
-   "fieldname": "section_api",
-   "fieldtype": "Section Break",
-   "label": "API Connection",
-   "description": "Placeholder until Microvista's API documentation is available."
+   "fieldname": "company_trn",
+   "label": "Company TRN",
+   "fieldtype": "Data",
+   "fetch_from": "company.tax_id",
+   "read_only": 1
   },
   {
-   "fieldname": "api_base_url",
-   "label": "API Base URL",
+   "fieldname": "section_api",
+   "fieldtype": "Section Break",
+   "label": "Micro Vista Account"
+  },
+  {
+   "fieldname": "base_url",
+   "label": "Base URL",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "default": "https://sandbox-api-ae.microvistatech.com"
+  },
+  {
+   "fieldname": "api_version",
+   "label": "API Version",
+   "fieldtype": "Data",
+   "description": "Value of {version} in Micro Vista's API URLs"
+  },
+  {
+   "fieldname": "tin",
+   "label": "TIN",
+   "fieldtype": "Data",
+   "description": "Must belong to the same Micro Vista account as the keys"
+  },
+  {
+   "fieldname": "client_code",
+   "label": "Client Code",
    "fieldtype": "Data"
   },
   {
-   "fieldname": "api_key",
-   "label": "API Key",
-   "fieldtype": "Password"
+   "fieldname": "column_break_api",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "api_secret",
    "label": "API Secret",
    "fieldtype": "Password"
+  },
+  {
+   "fieldname": "secret_key",
+   "label": "Secret Key",
+   "fieldtype": "Password"
+  },
+  {
+   "fieldname": "section_seller",
+   "fieldtype": "Section Break",
+   "label": "Seller Legal Registration"
+  },
+  {
+   "fieldname": "legal_registration_type",
+   "label": "Legal Registration Type",
+   "fieldtype": "Select",
+   "options": "\nCommercial/Trade license\nEmirates ID\nPassport\nCabinet decision"
+  },
+  {
+   "fieldname": "legal_registration_no",
+   "label": "Trade Licence / Legal Registration No.",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "passport_issuing_country",
+   "label": "Passport Issuing Country",
+   "fieldtype": "Data",
+   "length": 2,
+   "depends_on": "eval:doc.legal_registration_type=='Passport'",
+   "mandatory_depends_on": "eval:doc.legal_registration_type=='Passport'",
+   "description": "2-letter code, e.g. AE"
+  },
+  {
+   "fieldname": "section_codes",
+   "fieldtype": "Section Break",
+   "label": "Default Codes",
+   "collapsible": 1,
+   "description": "Accepted by the sandbox but not yet confirmed by Micro Vista. Confirm before production."
+  },
+  {
+   "fieldname": "invoice_type_code",
+   "label": "Invoice Type Code",
+   "fieldtype": "Data",
+   "default": "380"
+  },
+  {
+   "fieldname": "credit_note_type_code",
+   "label": "Credit Note Type Code",
+   "fieldtype": "Data",
+   "default": "381"
+  },
+  {
+   "fieldname": "transaction_type_code",
+   "label": "Transaction Type Code",
+   "fieldtype": "Data",
+   "default": "00000000"
+  },
+  {
+   "fieldname": "column_break_codes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "unit_code",
+   "label": "Default Unit Code",
+   "fieldtype": "Data",
+   "default": "H87"
+  },
+  {
+   "fieldname": "item_classification_type",
+   "label": "Item Classification Type",
+   "fieldtype": "Data",
+   "default": "HS"
+  },
+  {
+   "fieldname": "electronic_address_scheme",
+   "label": "Electronic Address Scheme",
+   "fieldtype": "Data",
+   "default": "0235"
+  },
+  {
+   "fieldname": "section_inbound",
+   "fieldtype": "Section Break",
+   "label": "Inbound (Supplier) E-Invoices"
+  },
+  {
+   "fieldname": "vat_account",
+   "label": "VAT Account",
+   "fieldtype": "Link",
+   "options": "Account",
+   "description": "Input VAT account used on Purchase Invoices made from e-invoices"
+  },
+  {
+   "fieldname": "inbound_from_date",
+   "label": "Fetch Received Invoices From",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "column_break_inbound",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_inbound_fetch",
+   "label": "Last Inbound Fetch",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "permissions": [
@@ -76,10 +217,34 @@
  "field_order": [
   "company",
   "enabled",
+  "validate_only",
+  "column_break_status",
   "peppol_id",
+  "company_trn",
   "section_api",
-  "api_base_url",
-  "api_key",
-  "api_secret"
+  "base_url",
+  "api_version",
+  "tin",
+  "client_code",
+  "column_break_api",
+  "api_secret",
+  "secret_key",
+  "section_seller",
+  "legal_registration_type",
+  "legal_registration_no",
+  "passport_issuing_country",
+  "section_codes",
+  "invoice_type_code",
+  "credit_note_type_code",
+  "transaction_type_code",
+  "column_break_codes",
+  "unit_code",
+  "item_classification_type",
+  "electronic_address_scheme",
+  "section_inbound",
+  "vat_account",
+  "inbound_from_date",
+  "column_break_inbound",
+  "last_inbound_fetch"
  ]
 }

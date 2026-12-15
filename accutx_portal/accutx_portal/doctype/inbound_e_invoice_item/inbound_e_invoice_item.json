@@ -1,0 +1,93 @@
+{
+ "doctype": "DocType",
+ "module": "Accutx Portal",
+ "custom": 0,
+ "engine": "InnoDB",
+ "modified": "2026-12-15 17:00:00.000000",
+ "owner": "Administrator",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "name": "Inbound E-Invoice Item",
+ "istable": 1,
+ "editable_grid": 1,
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "label": "Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item_name",
+   "label": "Item Name (from e-invoice)",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "label": "Description",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "seller_item_code",
+   "label": "Seller Item Code",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "qty",
+   "label": "Qty",
+   "fieldtype": "Float",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "unit_code",
+   "label": "Unit Code",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "rate",
+   "label": "Rate",
+   "fieldtype": "Currency",
+   "options": "currency",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "net_amount",
+   "label": "Net Amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "vat_rate",
+   "label": "VAT %",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "vat_amount",
+   "label": "VAT Amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tax_category",
+   "label": "Tax Category",
+   "fieldtype": "Data"
+  }
+ ],
+ "permissions": [],
+ "field_order": [
+  "item_code",
+  "item_name",
+  "description",
+  "seller_item_code",
+  "qty",
+  "unit_code",
+  "rate",
+  "net_amount",
+  "vat_rate",
+  "vat_amount",
+  "tax_category"
+ ]
+}

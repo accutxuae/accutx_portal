@@ -22,6 +22,7 @@ SALES_DOCTYPES = {
 PURCHASE_DOCTYPES = {
     "Purchase Invoice": "full",
     "Supplier": "edit",
+    "Inbound E-Invoice": "edit",
 }
 # Masters the invoice forms link to; read-only so dropdowns work.
 SUPPORT_READ = [
@@ -48,6 +49,22 @@ def after_install():
     frappe.db.commit()
 
 
+_mv = {"read_only": 1, "no_copy": 1, "allow_on_submit": 1, "print_hide": 1}
+MV_SALES_INVOICE_FIELDS = [
+    dict(_mv, fieldname="custom_mv_section", label="E-Invoice (Micro Vista)", fieldtype="Section Break",
+         insert_after="company_tax_id", collapsible=1),
+    dict(_mv, fieldname="custom_mv_einvoice_status", label="E-Invoice Status", fieldtype="Select",
+         options="\nPending\nGenerated\nFailed\nCancelled", insert_after="custom_mv_section",
+         in_standard_filter=1, in_list_view=1),
+    dict(_mv, fieldname="custom_mv_uuid", label="Peppol UUID", fieldtype="Data", insert_after="custom_mv_einvoice_status"),
+    dict(_mv, fieldname="custom_mv_invoice_id", label="Micro Vista Invoice ID", fieldtype="Data", insert_after="custom_mv_uuid"),
+    dict(_mv, fieldname="custom_mv_col", fieldtype="Column Break", insert_after="custom_mv_invoice_id"),
+    dict(_mv, fieldname="custom_mv_generated_on", label="Generated On", fieldtype="Datetime", insert_after="custom_mv_col"),
+    dict(_mv, fieldname="custom_mv_transaction_type", label="Transaction Type", fieldtype="Data", insert_after="custom_mv_generated_on"),
+    dict(_mv, fieldname="custom_mv_remark", label="Remark", fieldtype="Small Text", insert_after="custom_mv_transaction_type"),
+]
+
+
 def make_custom_fields():
     company_link = {
         "fieldname": "company",
@@ -70,6 +87,12 @@ def make_custom_fields():
             "Item": [dict(company_link, insert_after="item_group")],
             # Address/Contact link to parties through a child table, so they
             # need their own Company field to be isolated per customer.
+            "Sales Invoice": MV_SALES_INVOICE_FIELDS,
+            "Purchase Invoice": [
+                {"fieldname": "custom_inbound_einvoice", "label": "Inbound E-Invoice",
+                 "fieldtype": "Link", "options": "Inbound E-Invoice", "read_only": 1,
+                 "no_copy": 1, "allow_on_submit": 1, "insert_after": "bill_date"},
+            ],
             "Address": [dict(company_link, insert_after="address_type")],
             "Contact": [dict(company_link, insert_after="company_name")],
         },
