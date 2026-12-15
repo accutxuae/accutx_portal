@@ -18,6 +18,7 @@ after_migrate = "accutx_portal.setup.install.after_install"
 # so the Company user permission isolates them per customer.
 _stamp = {"before_insert": "accutx_portal.permissions.set_company_from_user"}
 doc_events = {
+    "Sales Invoice": {"on_submit": "accutx_portal.einvoice.outbound.queue_sales_invoice"},
     "Customer": _stamp,
     "Supplier": _stamp,
     "Item": _stamp,
@@ -36,4 +37,15 @@ permission_query_conditions = {
 }
 has_permission = {
     "User": "accutx_portal.permissions.user_has_permission",
+}
+
+# --- Micro Vista e-invoicing ---------------------------------------------------
+doctype_js = {
+    "Sales Invoice": "public/js/sales_invoice.js",
+}
+scheduler_events = {
+    "cron": {
+        "* * * * *": ["accutx_portal.einvoice.outbound.send_and_poll_all"],
+        "*/10 * * * *": ["accutx_portal.einvoice.inbound.fetch_inbound_all"],
+    },
 }
