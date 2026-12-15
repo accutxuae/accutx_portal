@@ -278,6 +278,24 @@ $(document).on("app_ready", function () {
     '.indicator-pill{border-radius:999px}',
     /* workspaces: modules are reached from the app bar / Hub */
     'body[data-route^="Workspaces"] .layout-side-section,body[data-route^="Workspaces"] .page-head .sidebar-toggle-btn{display:none!important}',
+    /* Accutx Portal workspace: colourful home for portal customers */
+    'body[data-route="Workspaces/Accutx Portal"],body[data-route="Workspaces/Accutx Portal"] .main-section,body[data-route="Workspaces/Accutx Portal"] .page-container{background:radial-gradient(circle at 90% 0%,rgba(200,22,30,.08),transparent 35%),radial-gradient(circle at 0% 100%,rgba(29,95,168,.10),transparent 40%),#f5f7fb!important}',
+    'body[data-route="Workspaces/Accutx Portal"] .page-head{display:none!important}',
+    'body[data-route="Workspaces/Accutx Portal"] .layout-main-section{background:transparent!important;border:0!important;box-shadow:none!important}',
+    '#ax-portal-hero{position:relative;overflow:hidden;margin:18px 0 22px;padding:28px 32px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#C8161E 0%,#8f1a3e 45%,#1d5fa8 100%);box-shadow:0 14px 34px rgba(143,26,62,.22)}',
+    '#ax-portal-hero:after{content:"";position:absolute;width:260px;height:260px;right:-60px;top:-110px;border-radius:50%;background:rgba(255,255,255,.10);box-shadow:0 0 0 46px rgba(255,255,255,.05)}',
+    '#ax-portal-hero h2{color:#fff;font-size:24px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em;position:relative;z-index:1}',
+    '#ax-portal-hero p{color:rgba(255,255,255,.86);margin:0 0 18px;font-size:14px;position:relative;z-index:1}',
+    '#ax-portal-hero .ax-hero-btns{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}',
+    '#ax-portal-hero .ax-hero-btns a{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;background:#fff;color:#8f1a3e!important;font-weight:600;font-size:13.5px;text-decoration:none!important;box-shadow:0 4px 12px rgba(0,0,0,.12)}',
+    '#ax-portal-hero .ax-hero-btns a.ax-ghost{background:rgba(255,255,255,.16);color:#fff!important;box-shadow:none;border:1px solid rgba(255,255,255,.35)}',
+    'body[data-route="Workspaces/Accutx Portal"] .ce-block .h4,body[data-route="Workspaces/Accutx Portal"] .ce-header{color:#0f172a}',
+    'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box{position:relative;min-height:92px;border-radius:14px!important;border:1px solid color-mix(in srgb,var(--axc,#C8161E) 22%,#fff)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--axc,#C8161E) 10%,#fff) 0%,#fff 70%)!important;box-shadow:0 2px 6px rgba(16,24,40,.05)!important;padding:16px 16px 16px 76px!important;transition:transform .15s,box-shadow .15s}',
+    'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--axc,#C8161E) 24%,transparent)!important}',
+    'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .ax-sc-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--axc) 75%,#fff),var(--axc));box-shadow:0 6px 14px color-mix(in srgb,var(--axc) 32%,transparent)}',
+    'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .widget-title{font-size:15px;font-weight:600;color:#0f172a}',
+    'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .indicator-pill{background:color-mix(in srgb,var(--axc) 14%,#fff)!important;color:var(--axc)!important;font-weight:600}',
+    'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .widget-control svg{--icon-stroke:var(--axc)}',
     /* Hub = Odoo home screen */
     'body[data-route="Workspaces/AccuTx Hub"] .page-head{display:none!important}',
     'body[data-route="Workspaces/AccuTx Hub"],body[data-route="Workspaces/AccuTx Hub"] .main-section,body[data-route="Workspaces/AccuTx Hub"] .page-container{background:linear-gradient(160deg,#fbf3f3 0%,#f4f5f8 45%,#eef1f6 100%) fixed!important}',
@@ -384,6 +402,48 @@ $(document).on("app_ready", function () {
     if (title && title.parentNode) { title.parentNode.insertBefore(holder, title); var row = title.parentNode; if (getComputedStyle(row).display !== "flex") row.style.display = "flex"; row.style.alignItems = "center"; }
   }
 
+  // ---------- Accutx Portal workspace: hero banner + coloured shortcut tiles ----------
+  var SC = {
+    "Sales Invoice": ["#1D4ED8", I.accounts], "Purchase Invoice": ["#C2410C", I.buying],
+    "Item": ["#0E7490", I.stock], "Customer": ["#15803D", I.users], "Supplier": ["#7E22CE", I.users],
+    "Micro Vista Settings": ["#334155", I.settings], "Inbound E-Invoice": ["#BE185D", I.integ]
+  };
+  var CYCLE = ["#1D4ED8", "#C2410C", "#0E7490", "#15803D", "#7E22CE", "#BE185D", "#A16207", "#0F766E"];
+  function portalHome() {
+    var r = frappe.get_route ? frappe.get_route() : [];
+    if (r[0] !== "Workspaces" || r[r.length - 1] !== PORTAL_WS) return;
+    var page = frappe.container && frappe.container.page; if (!page) return;
+    var main = page.querySelector(".layout-main-section"); if (!main) return;
+    if (!main.querySelector("#ax-portal-hero")) {
+      var u = (frappe.boot.user && (frappe.boot.user.first_name || frappe.boot.user.full_name)) || frappe.session.user_fullname || "";
+      var co = frappe.defaults && frappe.defaults.get_user_default && frappe.defaults.get_user_default("Company");
+      var h = mk("div"); h.id = "ax-portal-hero";
+      var t = mk("h2", null, u ? __("Welcome, {0}", [u]) : __("Welcome")); h.appendChild(t);
+      h.appendChild(mk("p", null, co ? __("E-invoicing for {0}", [co]) : __("Your e-invoicing workspace")));
+      var btns = mk("div", "ax-hero-btns");
+      if (canSell) btns.appendChild(linkTo("+ New Sales Invoice", "sales-invoice/new"));
+      if (canBuy) btns.appendChild(linkTo("+ New Purchase Invoice", "purchase-invoice/new"));
+      if (canSell) btns.appendChild(linkTo("Customers", "customer", "ax-ghost"));
+      h.appendChild(btns);
+      main.insertBefore(h, main.firstChild);
+    }
+    var tiles = main.querySelectorAll(".shortcut-widget-box");
+    if (!tiles.length) { // shortcuts render after the workspace loads: try again shortly
+      portalHome.tries = (portalHome.tries || 0) + 1;
+      if (portalHome.tries < 20) setTimeout(portalHome, 250);
+      return;
+    }
+    portalHome.tries = 0;
+    tiles.forEach(function (w, i) {
+      if (w.querySelector(".ax-sc-ico")) return;
+      var lbl = w.getAttribute("aria-label") || (w.querySelector(".widget-title") || {}).textContent || "";
+      var m = SC[String(lbl).trim()] || [CYCLE[i % CYCLE.length], I.tools];
+      w.style.setProperty("--axc", m[0]);
+      var ic = mk("span", "ax-sc-ico"); ic.innerHTML = window.AX_ICON(m[1], 22);
+      w.insertBefore(ic, w.firstChild);
+    });
+  }
+
   function apply() {
     var res = appForRoute();
     var app = res.app;
@@ -391,6 +451,7 @@ $(document).on("app_ready", function () {
     window.__axApp = app;
     try { renderBar(app); } catch (e) { console.warn("[AccuTx] app bar", e); }
     try { crumb(); } catch (e) {}
+    try { portalHome(); } catch (e) { console.warn("[AccuTx] portal home", e); }
   }
   apply();
   if (!window.__axHooked && frappe.router && frappe.router.on) {
