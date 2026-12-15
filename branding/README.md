@@ -9,6 +9,7 @@ Adapted from the "Accutx Hub" package built for accutxerp.frappe.cloud (27 Nov 2
 | Desk theme: red app bar, apps button, Odoo-style menus, breadcrumb, buttons/forms, app list (`window.AX_APPS`) | `accutx_portal/public/js/accutx_desk_theme.js` | `app_include_js` in `hooks.py`; loads on every desk page after a Frappe Cloud deploy |
 | AccuTx Hub home screen (app icons + search) | `branding/hub/accutx-hub-modules.{html,css,js}` | Custom HTML Block **AccuTx Hub Modules** on Workspace **AccuTx Hub** (module Setup, sequence 0.5) |
 | Login page (brand panel, card, signup link) | `branding/login-head-html.html` | Website Settings → Head HTML |
+| Customer signup page (`/customer-signup/new`: brand panel with 4 steps, gradient header, coloured fields) | `branding/signup-head-html.part.html` | Appended after the login part in the same Head HTML field |
 | Logos | `branding/assets/*.png` | Files `/files/accutx-logo-full.png`, `/files/accutx-mark.png`; Website Settings App Logo + Favicon |
 
 Changes from the original package:

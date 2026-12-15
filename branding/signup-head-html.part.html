@@ -1,0 +1,54 @@
+<!-- Accutx Hub customer signup page styling (part of Website Settings > Head HTML) -->
+<style>
+body[data-path^="customer-signup"]{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 85% 10%,rgba(200,22,30,.10),transparent 40%),radial-gradient(circle at 70% 95%,rgba(29,95,168,.14),transparent 45%),#f5f7fb!important}
+body[data-path^="customer-signup"] .navbar,body[data-path^="customer-signup"] .web-footer,body[data-path^="customer-signup"] .page-header-wrapper{display:none!important}
+body[data-path^="customer-signup"] main.container{max-width:none;width:54vw;margin:0 0 0 46vw!important;padding:40px 24px;min-height:100vh;display:flex;align-items:center;justify-content:center}
+body[data-path^="customer-signup"] .page_content{width:100%;max-width:500px}
+body[data-path^="customer-signup"] .web-form-container>div[style*="height"]{display:none}
+body[data-path^="customer-signup"] .web-form-container{background:#fff;border-radius:20px;overflow:hidden;border:1px solid #eef1f6;box-shadow:0 1px 2px rgba(16,24,40,.04),0 18px 50px rgba(16,24,40,.10)}
+body[data-path^="customer-signup"] .web-form-header{border:0!important;background:linear-gradient(120deg,#C8161E 0%,#8f1a3e 45%,#1d5fa8 100%);color:#fff;padding:30px 34px 28px!important;margin:0!important;position:relative;overflow:hidden}
+body[data-path^="customer-signup"] .web-form-header:after{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-90px;border-radius:50%;background:rgba(255,255,255,.10);box-shadow:0 0 0 40px rgba(255,255,255,.05)}
+body[data-path^="customer-signup"] .web-form-head .title{display:block}
+body[data-path^="customer-signup"] .web-form-title h1{color:#fff;font-size:25px;font-weight:700;letter-spacing:-.01em;margin:0;white-space:normal}
+body[data-path^="customer-signup"] .web-form-header .indicator-pill,body[data-path^="customer-signup"] .discard-btn{display:none!important}
+body[data-path^="customer-signup"] .web-form-introduction,body[data-path^="customer-signup"] .web-form-introduction p{color:rgba(255,255,255,.88)!important;font-size:14px;line-height:1.55;margin-top:8px;position:relative;z-index:1}
+body[data-path^="customer-signup"] .web-form{padding:26px 34px 30px!important;margin:0;border:0!important;box-shadow:none!important}
+body[data-path^="customer-signup"] .web-form-body,body[data-path^="customer-signup"] .web-form-wrapper{padding:0!important;border:0!important}
+body[data-path^="customer-signup"] .input-max-width{max-width:none}
+body[data-path^="customer-signup"] .control-label{color:#334155;font-weight:600;font-size:13px}
+body[data-path^="customer-signup"] .frappe-control .form-control{height:46px;border-radius:10px;border:1px solid #dbe1ea!important;background:#fff!important;font-size:14px;font-weight:500;transition:border-color .15s,box-shadow .15s}
+body[data-path^="customer-signup"] .frappe-control .form-control:focus{border-color:#C8161E!important;box-shadow:0 0 0 4px rgba(200,22,30,.12)!important}
+body[data-path^="customer-signup"] .frappe-control[data-fieldname="email"] .form-control{border-left:4px solid #1d5fa8!important}
+body[data-path^="customer-signup"] .frappe-control[data-fieldname="mobile_no"] .form-control{border-left:4px solid #0F766E!important}
+body[data-path^="customer-signup"] .frappe-control[data-fieldname="contact_person"] .form-control{border-left:4px solid #7E22CE!important}
+body[data-path^="customer-signup"] .frappe-control[data-fieldname="e_invoice_scope"] .form-control{border-left:4px solid #C2410C!important;background:#fff7ed!important}
+body[data-path^="customer-signup"] .select-icon{top:14px}
+body[data-path^="customer-signup"] .web-form-footer{padding:6px 0 0!important;border:0}
+body[data-path^="customer-signup"] .web-form-footer .web-form-actions{display:block!important;padding:0!important;margin:0!important;max-width:none!important}body[data-path^="customer-signup"] .web-form-footer .left-area,body[data-path^="customer-signup"] .web-form-footer .center-area{display:none!important}body[data-path^="customer-signup"] .web-form-footer .right-area{width:100%;display:block!important}
+body[data-path^="customer-signup"] .web-form-head{border:0!important;padding:0!important}
+body[data-path^="customer-signup"] .submit-btn{display:block;width:100%!important;height:48px;margin:0!important;border-radius:10px;border:0;font-size:15px;font-weight:600;background:linear-gradient(135deg,#C8161E,#1d5fa8)!important;box-shadow:0 8px 20px rgba(200,22,30,.22);transition:transform .1s,box-shadow .15s}
+body[data-path^="customer-signup"] .submit-btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(29,95,168,.30)}
+body[data-path^="customer-signup"] .success-page{padding:40px 34px;text-align:center}
+body[data-path^="customer-signup"] .success-icon{color:#0F766E}
+.ax-login-link{text-align:center;font-size:13.5px;color:#475569;margin-top:18px}.ax-login-link a{color:#1d5fa8!important;font-weight:600}
+.ax-steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.ax-steps li{display:flex;align-items:center;gap:14px;font-size:14.5px;color:rgba(255,255,255,.9)}
+.ax-steps li b{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex:0 0 32px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.ax-steps li:nth-child(1) b{background:#C8161E}.ax-steps li:nth-child(2) b{background:#0F766E}.ax-steps li:nth-child(3) b{background:#7E22CE}.ax-steps li:nth-child(4) b{background:#C2410C}
+@media (max-width:991px){body[data-path^="customer-signup"] main.container{width:100%;margin:0!important}}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.body.getAttribute("data-path")||"";
+  if(p.indexOf("customer-signup")!==0)return;
+  var b=document.createElement("aside");b.className="ax-brand";
+  b.innerHTML='<div class="ax-logo"><img src="/files/accutx-logo-full.png" alt="">Accutx Hub</div>'+
+  '<div class="ax-hero"><h1>Start e-invoicing in a few minutes.</h1>'+
+  '<p>Create your account, set up your company and send your first VAT-ready invoice.</p>'+
+  '<ul class="ax-steps"><li><b>1</b>Sign up with your email and mobile</li><li><b>2</b>Set your password from the email link</li><li><b>3</b>Add your company, TRN and Peppol ID</li><li><b>4</b>Create and send invoices</li></ul></div>'+
+  '<div class="ax-foot">&copy; '+new Date().getFullYear()+' Accutx Global. All rights reserved.</div>';
+  document.body.prepend(b);
+  var pc=document.querySelector(".page_content");
+  if(pc){var n=document.createElement("div");n.className="ax-login-link";n.innerHTML='Already have an account? <a href="/login">Log in</a>';pc.appendChild(n);}
+});
+</script>
