@@ -3,7 +3,7 @@
  "module": "Accutx Portal",
  "custom": 0,
  "engine": "InnoDB",
- "modified": "2026-12-15 17:00:00.000000",
+ "modified": "2026-12-15 18:00:00.000000",
  "owner": "Administrator",
  "sort_field": "creation",
  "sort_order": "DESC",
@@ -13,81 +13,123 @@
  "editable_grid": 1,
  "fields": [
   {
-   "fieldname": "item_code",
-   "label": "Item",
-   "fieldtype": "Link",
-   "options": "Item",
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "item_name",
-   "label": "Item Name (from e-invoice)",
+   "fieldname": "line_no",
+   "label": "Line",
    "fieldtype": "Data",
-   "in_list_view": 1
+   "read_only": 1,
+   "columns": 1
   },
   {
    "fieldname": "description",
    "label": "Description",
-   "fieldtype": "Small Text"
+   "fieldtype": "Small Text",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 3
   },
   {
    "fieldname": "seller_item_code",
    "label": "Seller Item Code",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_code",
+   "label": "Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "mapping_status",
+   "label": "Mapping",
+   "fieldtype": "Select",
+   "options": "Unmapped\nMapped",
+   "read_only": 1
+  },
+  {
+   "fieldname": "uom",
+   "label": "UOM",
+   "fieldtype": "Link",
+   "options": "UOM"
   },
   {
    "fieldname": "qty",
    "label": "Qty",
    "fieldtype": "Float",
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "unit_code",
-   "label": "Unit Code",
-   "fieldtype": "Data"
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "rate",
    "label": "Rate",
    "fieldtype": "Currency",
    "options": "currency",
-   "in_list_view": 1
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "net_amount",
    "label": "Net Amount",
    "fieldtype": "Currency",
-   "in_list_view": 1
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "vat_rate",
    "label": "VAT %",
-   "fieldtype": "Percent"
+   "fieldtype": "Percent",
+   "read_only": 1
   },
   {
    "fieldname": "vat_amount",
    "label": "VAT Amount",
    "fieldtype": "Currency",
-   "in_list_view": 1
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "tax_category",
    "label": "Tax Category",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hs_code",
+   "label": "HS / Service Code",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "label": "Currency",
+   "fieldtype": "Link",
+   "options": "Currency",
+   "hidden": 1
   }
  ],
  "permissions": [],
  "field_order": [
-  "item_code",
-  "item_name",
+  "line_no",
   "description",
   "seller_item_code",
+  "item_code",
+  "mapping_status",
+  "uom",
   "qty",
-  "unit_code",
   "rate",
   "net_amount",
   "vat_rate",
   "vat_amount",
-  "tax_category"
+  "tax_category",
+  "hs_code",
+  "currency"
  ]
 }

@@ -3,7 +3,7 @@
  "module": "Accutx Portal",
  "custom": 0,
  "engine": "InnoDB",
- "modified": "2026-12-15 17:00:00.000000",
+ "modified": "2026-12-15 18:00:00.000000",
  "owner": "Administrator",
  "sort_field": "creation",
  "sort_order": "DESC",
@@ -29,14 +29,15 @@
    "options": "Company",
    "reqd": 1,
    "in_standard_filter": 1,
-   "search_index": 1
+   "search_index": 1,
+   "read_only": 1
   },
   {
    "fieldname": "status",
    "label": "Status",
    "fieldtype": "Select",
-   "options": "Ready\nNeeds Review\nCompleted\nIgnored",
-   "default": "Needs Review",
+   "options": "New\nNeeds Review\nReady\nCompleted\nIgnored",
+   "default": "New",
    "in_list_view": 1,
    "in_standard_filter": 1
   },
@@ -86,16 +87,42 @@
    "in_standard_filter": 1
   },
   {
-   "fieldname": "purchase_order",
-   "label": "Purchase Order",
-   "fieldtype": "Link",
-   "options": "Purchase Order"
-  },
-  {
    "fieldname": "currency",
    "label": "Currency",
    "fieldtype": "Link",
    "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "purchase_invoice",
+   "label": "Purchase Invoice",
+   "fieldtype": "Link",
+   "options": "Purchase Invoice",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_cn",
+   "fieldtype": "Section Break",
+   "label": "Credit Note",
+   "depends_on": "eval:doc.invoice_type=='Credit Note'"
+  },
+  {
+   "fieldname": "preceding_invoice_number",
+   "label": "Original Supplier Invoice No",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_purchase_invoice",
+   "label": "Original Purchase Invoice",
+   "fieldtype": "Link",
+   "options": "Purchase Invoice"
+  },
+  {
+   "fieldname": "credit_note_reason",
+   "label": "Credit Note Reason",
+   "fieldtype": "Small Text",
    "read_only": 1
   },
   {
@@ -141,19 +168,9 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "purchase_invoice",
-   "label": "Purchase Invoice",
-   "fieldtype": "Link",
-   "options": "Purchase Invoice",
-   "no_copy": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "original_purchase_invoice",
-   "label": "Original Purchase Invoice (for credit notes)",
-   "fieldtype": "Link",
-   "options": "Purchase Invoice",
-   "depends_on": "eval:doc.invoice_type=='Credit Note'"
+   "fieldname": "remark",
+   "label": "Remark",
+   "fieldtype": "Small Text"
   },
   {
    "fieldname": "section_source",
@@ -170,13 +187,20 @@
    "read_only": 1
   },
   {
-   "fieldname": "review_note",
-   "label": "Review Note",
-   "fieldtype": "Small Text"
+   "fieldname": "uuid",
+   "label": "UUID",
+   "fieldtype": "Data",
+   "read_only": 1
   },
   {
-   "fieldname": "raw_payload",
-   "label": "Raw Payload",
+   "fieldname": "mv_status",
+   "label": "Micro Vista Status",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "raw_json",
+   "label": "Raw Data",
    "fieldtype": "Code",
    "options": "JSON",
    "read_only": 1
@@ -231,8 +255,12 @@
   "seller_name",
   "seller_trn",
   "supplier",
-  "purchase_order",
   "currency",
+  "purchase_invoice",
+  "section_cn",
+  "preceding_invoice_number",
+  "original_purchase_invoice",
+  "credit_note_reason",
   "section_items",
   "items",
   "section_totals",
@@ -240,11 +268,11 @@
   "tax_total",
   "grand_total",
   "column_break_2",
-  "purchase_invoice",
-  "original_purchase_invoice",
+  "remark",
   "section_source",
   "mv_invoice_id",
-  "review_note",
-  "raw_payload"
+  "uuid",
+  "mv_status",
+  "raw_json"
  ]
 }

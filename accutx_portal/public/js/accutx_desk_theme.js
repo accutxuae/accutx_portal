@@ -47,7 +47,7 @@ $(document).on("app_ready", function () {
   var canBuy = IS_ADMIN || hasAny(["Portal Purchase User"]);
   var portalMenus = [];
   if (canSell) portalMenus.push(["Sales", [["Sales Invoices", "sales-invoice"], ["Credit Notes", { dt: "Sales Invoice", f: { is_return: 1 } }], "-", ["Customers", "customer"], ["Items", "item"]]]);
-  if (canBuy) portalMenus.push(["Purchases", [["Purchase Invoices", "purchase-invoice"], ["Debit Notes", { dt: "Purchase Invoice", f: { is_return: 1 } }], "-", ["Suppliers", "supplier"]]]);
+  if (canBuy) portalMenus.push(["Purchases", [["Inbound E-Invoices", "inbound-e-invoice"], ["Needs Review", { dt: "Inbound E-Invoice", f: { status: "Needs Review" } }], ["Reconciliation", "query-report/Inbound E-Invoice Reconciliation"], "-", ["Purchase Invoices", "purchase-invoice"], ["Debit Notes", { dt: "Purchase Invoice", f: { is_return: 1 } }], "-", ["Suppliers", "supplier"]]]);
   if (canSell) portalMenus.push(["Configuration", [["Micro Vista Settings", "micro-vista-settings"]]]);
   var PORTAL_APP = { id: "portal", title: "E-Invoicing Portal", ws: PORTAL_WS, c: "#C8161E",
     icon: "M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7",
@@ -408,7 +408,8 @@ $(document).on("app_ready", function () {
   var SC = {
     "Sales Invoice": ["#1D4ED8", I.accounts], "Purchase Invoice": ["#C2410C", I.buying],
     "Item": ["#0E7490", I.stock], "Customer": ["#15803D", I.users], "Supplier": ["#7E22CE", I.users],
-    "Micro Vista Settings": ["#334155", I.settings], "Inbound E-Invoice": ["#BE185D", I.integ]
+    "Micro Vista Settings": ["#334155", I.settings], "Inbound E-Invoice": ["#BE185D", I.integ],
+    "Inbound E-Invoices": ["#BE185D", I.integ], "Needs Review": ["#A16207", I.integ], "Reconciliation": ["#0F766E", I.accounts]
   };
   var CYCLE = ["#1D4ED8", "#C2410C", "#0E7490", "#15803D", "#7E22CE", "#BE185D", "#A16207", "#0F766E"];
   function portalHome() {
