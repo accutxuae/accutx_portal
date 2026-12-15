@@ -293,6 +293,8 @@ $(document).on("app_ready", function () {
     'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box{position:relative;min-height:92px;border-radius:14px!important;border:1px solid color-mix(in srgb,var(--axc,#C8161E) 22%,#fff)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--axc,#C8161E) 10%,#fff) 0%,#fff 70%)!important;box-shadow:0 2px 6px rgba(16,24,40,.05)!important;padding:16px 16px 16px 76px!important;transition:transform .15s,box-shadow .15s}',
     'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--axc,#C8161E) 24%,transparent)!important}',
     'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .ax-sc-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--axc) 75%,#fff),var(--axc));box-shadow:0 6px 14px color-mix(in srgb,var(--axc) 32%,transparent)}',
+    'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box{display:flex!important;flex-direction:row!important;align-items:center!important}',
+    'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .widget-head{width:100%;align-items:center}',
     'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .widget-title{font-size:15px;font-weight:600;color:#0f172a}',
     'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .indicator-pill{background:color-mix(in srgb,var(--axc) 14%,#fff)!important;color:var(--axc)!important;font-weight:600}',
     'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box .widget-control svg{--icon-stroke:var(--axc)}',
@@ -410,7 +412,7 @@ $(document).on("app_ready", function () {
   };
   var CYCLE = ["#1D4ED8", "#C2410C", "#0E7490", "#15803D", "#7E22CE", "#BE185D", "#A16207", "#0F766E"];
   function portalHome() {
-    var r = frappe.get_route ? frappe.get_route() : [];
+    var r = (frappe.get_route && frappe.get_route()) || [];
     if (r[0] !== "Workspaces" || r[r.length - 1] !== PORTAL_WS) return;
     var page = frappe.container && frappe.container.page; if (!page) return;
     var main = page.querySelector(".layout-main-section"); if (!main) return;
