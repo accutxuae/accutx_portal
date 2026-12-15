@@ -1,0 +1,52 @@
+{
+ "doctype": "Web Form",
+ "name": "customer-signup",
+ "title": "Sign Up for E-Invoicing",
+ "route": "customer-signup",
+ "doc_type": "Portal Signup",
+ "module": "Accutx Portal",
+ "is_standard": 1,
+ "published": 1,
+ "login_required": 0,
+ "allow_edit": 0,
+ "allow_multiple": 0,
+ "show_list": 0,
+ "allow_delete": 0,
+ "anonymous": 0,
+ "introduction_text": "Create your account. We will email you a link to set your password, then you can set up your company.",
+ "success_title": "Check your email",
+ "success_message": "We've sent you a link to set your password. After that, log in to set up your company.",
+ "button_label": "Sign Up",
+ "modified": "2026-12-15 00:00:00.000000",
+ "owner": "Administrator",
+ "web_form_fields": [
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "options": "Email",
+   "label": "Email ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "options": "Phone",
+   "label": "Mobile Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contact_person",
+   "fieldtype": "Data",
+   "label": "Contact Person",
+   "reqd": 1
+  },
+  {
+   "fieldname": "e_invoice_scope",
+   "fieldtype": "Select",
+   "options": "Sales Invoice Only\nSales and Purchase",
+   "label": "E-Invoice Option",
+   "reqd": 1,
+   "default": "Sales Invoice Only"
+  }
+ ]
+}

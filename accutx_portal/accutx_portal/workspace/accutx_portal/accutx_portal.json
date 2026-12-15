@@ -1,0 +1,74 @@
+{
+ "doctype": "Workspace",
+ "name": "Accutx Portal",
+ "label": "Accutx Portal",
+ "title": "Accutx Portal",
+ "module": "Accutx Portal",
+ "public": 1,
+ "is_hidden": 0,
+ "icon": "file",
+ "sequence_id": 1.0,
+ "modified": "2026-12-15 00:00:00.000000",
+ "owner": "Administrator",
+ "roles": [
+  {
+   "role": "Portal Sales User"
+  },
+  {
+   "role": "Portal Purchase User"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "shortcuts": [
+  {
+   "type": "DocType",
+   "link_to": "Sales Invoice",
+   "label": "Sales Invoice",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Purchase Invoice",
+   "label": "Purchase Invoice",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Item",
+   "label": "Item",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Customer",
+   "label": "Customer",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Supplier",
+   "label": "Supplier",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Micro Vista Settings",
+   "label": "Micro Vista Settings",
+   "doc_view": "List",
+   "color": "Grey"
+  }
+ ],
+ "links": [],
+ "charts": [],
+ "number_cards": [],
+ "custom_blocks": [],
+ "quick_lists": [],
+ "content": "[{\"id\": \"hdr\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>E-Invoicing</b></span>\", \"col\": 12}}, {\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Invoice\", \"col\": 4}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Invoice\", \"col\": 4}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item\", \"col\": 4}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Customer\", \"col\": 4}}, {\"id\": \"sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Supplier\", \"col\": 4}}, {\"id\": \"sc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Micro Vista Settings\", \"col\": 4}}]"
+}
