@@ -1,0 +1,65 @@
+<!-- Accutx Hub login page styling (Website Settings > Head HTML). Clear this field to undo. -->
+<style>
+body[data-path="login"]{background:#f5f7fb;font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+body[data-path="login"] .navbar,body[data-path="login"] .web-footer{display:none!important}
+body[data-path="login"] main.container{max-width:none;width:54vw;margin:0 0 0 46vw!important;padding:40px 24px;min-height:100vh;display:flex;align-items:center;justify-content:center}
+body[data-path="login"] .page-header-wrapper{display:none}
+body[data-path="login"] .page_content{width:100%;max-width:420px}
+body[data-path="login"] .page_content section{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 40px rgba(16,24,40,.08);padding:36px 34px 28px;border:1px solid #eef1f6}
+body[data-path="login"] .page-card{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;max-width:none!important;background:transparent!important}
+body[data-path="login"] .page-card-head{text-align:center;margin-bottom:22px;padding:0}
+body[data-path="login"] .page-card-head .app-logo{width:auto!important;height:110px!important;max-height:none!important;max-width:none!important;margin:0 auto 20px!important;display:block;border-radius:0}
+body[data-path="login"] .page-card-head h4{font-size:24px;font-weight:650;color:#0f172a;letter-spacing:-.01em;margin:0}
+body[data-path="login"] .page-card-head h4:after{content:"Sign in to continue to your workspace";display:block;font-size:14px;font-weight:400;color:#64748b;margin-top:6px;letter-spacing:0}
+body[data-path="login"] .page-card-body{padding:0!important}
+body[data-path="login"] .form-group{margin-bottom:14px}
+body[data-path="login"] .form-control{height:46px;border-radius:10px;border:1px solid #dbe1ea;background:#fff;font-size:14px;padding-left:40px;transition:border-color .15s,box-shadow .15s}
+body[data-path="login"] .form-control:focus{border-color:#1d5fa8;box-shadow:0 0 0 4px rgba(29,95,168,.12);outline:0}
+body[data-path="login"] .field-icon{top:15px!important;left:14px!important}
+body[data-path="login"] .toggle-password{top:13px!important;font-size:12px;color:#1d5fa8!important;cursor:pointer}
+body[data-path="login"] .forgot-password-message{text-align:right;margin:4px 0 18px}
+body[data-path="login"] .forgot-password-message a,body[data-path="login"] .page_content a:not(.btn){color:#1d5fa8;font-size:13px;font-weight:500}
+body[data-path="login"] .btn-primary{height:46px;border-radius:10px;background:linear-gradient(135deg,#1d5fa8,#123a6b);border:0;font-size:15px;font-weight:600;box-shadow:0 6px 16px rgba(29,95,168,.25);transition:transform .1s,box-shadow .15s}
+body[data-path="login"] .btn-primary:hover{box-shadow:0 8px 22px rgba(29,95,168,.35);transform:translateY(-1px)}
+body[data-path="login"] .btn-login-option{height:42px;border-radius:10px;border:1px solid #dbe1ea;background:#fff;color:#334155;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center}
+body[data-path="login"] .btn-login-option:hover{background:#f8fafc;border-color:#c7d0dd}
+body[data-path="login"] .login-divider{position:relative;color:#94a3b8;font-size:12px;margin:20px 0 14px}
+body[data-path="login"] .login-button-wrapper{margin-bottom:10px}
+.ax-brand{position:fixed;left:0;top:0;bottom:0;width:46vw;background:linear-gradient(140deg,#081a33 0%,#0f3260 55%,#1d5fa8 100%);color:#fff;padding:56px 60px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;z-index:1}
+.ax-brand:before,.ax-brand:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.08)}
+.ax-brand:before{width:620px;height:620px;right:-260px;bottom:-220px;box-shadow:0 0 0 70px rgba(255,255,255,.025),0 0 0 140px rgba(255,255,255,.02)}
+.ax-brand:after{width:260px;height:260px;left:-90px;top:-90px;background:rgba(56,189,248,.08)}
+.ax-brand>*{position:relative;z-index:1}
+.ax-logo{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:650;letter-spacing:.01em}
+.ax-logo img{width:auto;height:64px;max-height:none;background:#fff;padding:8px 10px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ax-hero h1{font-size:40px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0 0 16px;color:#fff;max-width:460px}
+.ax-hero p{font-size:16px;line-height:1.6;color:rgba(255,255,255,.72);max-width:440px;margin:0 0 30px}
+.ax-feats{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.ax-feats li{display:flex;align-items:center;gap:12px;font-size:14.5px;color:rgba(255,255,255,.88)}
+.ax-feats li span{width:26px;height:26px;border-radius:8px;background:rgba(56,189,248,.16);color:#7dd3fc;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.ax-foot{font-size:12.5px;color:rgba(255,255,255,.5)}
+.ax-secure{text-align:center;font-size:12px;color:#94a3b8;margin-top:18px}
+.ax-signup{text-align:center;font-size:13.5px;color:#475569;margin-top:16px}.ax-signup a{color:#1d5fa8!important;font-weight:600}
+@media (max-width:991px){.ax-brand{display:none}body[data-path="login"] main.container{width:100%;margin:0!important}}
+body[data-path="login"] .form-signin{max-width:none!important;width:100%!important;margin:0!important}
+body[data-path="login"] .form-control{background:#fff!important;border:1px solid #dbe1ea!important}
+body[data-path="login"] .form-control:focus{border-color:#1d5fa8!important}
+body[data-path="login"] .btn-login-option{background:#fff!important;border:1px solid #dbe1ea!important}
+body[data-path="login"] .btn-login-option:hover{background:#f8fafc!important}
+body[data-path="login"] .forgot-password-message a{color:#1d5fa8!important}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.body.getAttribute("data-path")!=="login")return;
+  var b=document.createElement("aside");b.className="ax-brand";
+  b.innerHTML='<div class="ax-logo"><img src="/files/accutx-logo-full.png" alt="">Accutx Hub</div>'+
+  '<div class="ax-hero"><h1>UAE e-invoicing, ready when you are.</h1>'+
+  '<p>Create, send and track your sales and purchase invoices in one secure portal built on ERPNext.</p>'+
+  '<ul class="ax-feats"><li><span>&#10003;</span>VAT-ready sales invoices and credit notes</li><li><span>&#10003;</span>Purchase invoices and suppliers</li><li><span>&#10003;</span>Peppol ID and TRN on your company profile</li><li><span>&#10003;</span>Your data kept separate from other customers</li></ul></div>'+
+  '<div class="ax-foot">&copy; '+new Date().getFullYear()+' Accutx Global. All rights reserved.</div>';
+  document.body.prepend(b);
+  var pc=document.querySelector(".page_content");
+  if(pc){var n=document.createElement("div");n.className="ax-signup";n.innerHTML='New customer? <a href="/customer-signup/new">Create your account</a>';pc.appendChild(n);
+  var s=document.createElement("div");s.className="ax-secure";s.innerHTML="&#128274; Secure sign-in &middot; Accutx Global";pc.appendChild(s);}
+});
+</script>
