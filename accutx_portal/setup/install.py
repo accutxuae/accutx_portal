@@ -44,6 +44,7 @@ def after_install():
     make_permissions()
     make_role_profiles()
     make_module_profile()
+    backfill_credits()
     # Records with an empty Company field must NOT be visible to restricted users.
     frappe.db.set_single_value("System Settings", "apply_strict_user_permissions", 1)
     frappe.db.commit()
@@ -122,6 +123,17 @@ def make_permissions():
             _grant(dt, role, FULL if level == "full" else EDIT)
         for dt in SUPPORT_READ:
             _grant(dt, role, ["read"])
+    # credit fields on Micro Vista Settings (permlevel 1): portal users may see, not change them
+    for role in (ROLE_SALES, ROLE_PURCHASE):
+        add_permission("Micro Vista Settings", role, 1)
+        update_permission_property("Micro Vista Settings", role, 1, "read", 1, validate=False)
+
+
+def backfill_credits():
+    frappe.db.sql(
+        "update `tabMicro Vista Settings` set einvoice_credits = 300 where einvoice_credits is null"
+    )
+    frappe.db.sql("update `tabMicro Vista Settings` set credits_used = 0 where credits_used is null")
 
 
 def make_role_profiles():

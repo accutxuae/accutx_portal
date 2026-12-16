@@ -6,6 +6,7 @@
 import frappe
 from frappe import _
 
+from accutx_portal.einvoice import credits
 from accutx_portal.einvoice.client import MicroVistaClient, MicroVistaError, enabled_settings
 from accutx_portal.einvoice.payload import build_sales_invoice
 
@@ -65,6 +66,10 @@ def send_and_poll(company):
         return
 
     for row in to_send:
+        if not validate_only and credits.remaining(company) <= 0:
+            _set(row.name, {"custom_mv_remark": "Waiting: no e-invoice credits left. It will be sent once credits are added."})
+            frappe.db.commit()
+            continue
         _send_one(client, st, row.name)
         frappe.db.commit()
     for row in to_poll:
@@ -131,6 +136,7 @@ def _send_one(client, st, name):
                         inv_id = str(c[k])
                         break
         _set(name, {"custom_mv_invoice_id": inv_id or si.name, "custom_mv_remark": "Sent: " + raw})
+        credits.consume(si.company)
 
 
 def _poll_one(client, st, row):

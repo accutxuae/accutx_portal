@@ -6,7 +6,14 @@ LEGAL_TYPES = ("Commercial/Trade license", "Emirates ID", "Passport", "Cabinet d
 
 
 class MicroVistaSettings(Document):
+    @property
+    def credits_remaining(self):
+        return (self.einvoice_credits or 0) - (self.credits_used or 0)
+
     def validate(self):
+        # credits_used only moves through accutx_portal.einvoice.credits.consume(); never from a form save
+        if not self.is_new():
+            self.credits_used = frappe.db.get_value(self.doctype, self.name, "credits_used") or 0
         self.base_url = (self.base_url or "").strip().rstrip("/")
         if self.passport_issuing_country:
             self.passport_issuing_country = self.passport_issuing_country.strip().upper()
