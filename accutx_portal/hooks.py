@@ -8,7 +8,7 @@ required_apps = ["frappe/erpnext"]
 
 # Accutx desk theme (Odoo-style app bar, AccuTx red, role-based app list) on every desk page.
 # Portal users get a portal-only bar. Remove this line and redeploy to turn the theme off.
-app_include_js = ["/assets/accutx_portal/js/accutx_desk_theme.js"]
+app_include_js = ["accutx_desk_theme.bundle.js"]
 
 # Install / migrate: custom fields, roles, permissions, role profiles
 after_install = "accutx_portal.setup.install.after_install"
