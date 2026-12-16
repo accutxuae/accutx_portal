@@ -127,6 +127,11 @@ def make_permissions():
     for role in (ROLE_SALES, ROLE_PURCHASE):
         add_permission("Micro Vista Settings", role, 1)
         update_permission_property("Micro Vista Settings", role, 1, "read", 1, validate=False)
+    # Once Custom DocPerms exist they replace the doctype's own permissions, so System Manager
+    # needs its permlevel 1 row here too, or nobody could top up credits.
+    add_permission("Micro Vista Settings", "System Manager", 1)
+    for ptype in ("read", "write"):
+        update_permission_property("Micro Vista Settings", "System Manager", 1, ptype, 1, validate=False)
 
 
 def backfill_credits():
