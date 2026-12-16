@@ -15,6 +15,9 @@ class MicroVistaSettings(Document):
         if not self.is_new():
             self.credits_used = frappe.db.get_value(self.doctype, self.name, "credits_used") or 0
         self.base_url = (self.base_url or "").strip().rstrip("/")
+        self.api_version = (self.api_version or "").strip().lstrip("vV")
+        if self.api_version and not self.api_version.replace(".", "").isdigit():
+            frappe.throw(_("API Version must be a number such as 1 (it fills /api/einvoice/v{version}/ in Micro Vista's URLs), not a web address"))
         if self.passport_issuing_country:
             self.passport_issuing_country = self.passport_issuing_country.strip().upper()
         if self.vat_account:
