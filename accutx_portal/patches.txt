@@ -1,3 +1,4 @@
 [pre_model_sync]
 
 [post_model_sync]
+accutx_portal.patches.rerun_setup_2026_12_16
