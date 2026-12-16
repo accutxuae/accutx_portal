@@ -8,6 +8,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, nowdate
 
+from accutx_portal.einvoice import credits
 from accutx_portal.einvoice.client import MicroVistaClient, MicroVistaError, enabled_settings
 
 MAX_NEW_PER_RUN = 5  # the sandbox is slow; save a few per run, commit each
@@ -72,12 +73,15 @@ def fetch_inbound(company):
                 frappe.db.set_value("Inbound E-Invoice", existing.name, "mv_status", r["invoiceStatusText"], update_modified=False)
                 frappe.db.commit()
             continue
+        if credits.remaining(company) <= 0:
+            break  # no credits left: picked up on a later run once credits are added
         try:
             one = client.einvoice("get-purchase-invoice-details-by-id", params={"invoiceId": mid})
             data = one.get("data") if isinstance(one, dict) else None
             if not isinstance(data, dict):
                 continue
             _make_inbound(company, r, mid, data).insert(ignore_permissions=True)
+            credits.consume(company)
             frappe.db.commit()
             created += 1
         except Exception:

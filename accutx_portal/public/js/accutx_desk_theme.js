@@ -288,6 +288,18 @@ $(document).on("app_ready", function () {
     '#ax-portal-hero p{color:rgba(255,255,255,.86);margin:0 0 18px;font-size:14px;position:relative;z-index:1}',
     '#ax-portal-hero .ax-hero-btns{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}',
     '#ax-portal-hero .ax-hero-btns a{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;background:#fff;color:#8f1a3e!important;font-weight:600;font-size:13.5px;text-decoration:none!important;box-shadow:0 4px 12px rgba(0,0,0,.12)}',
+    '#ax-portal-hero .ax-credits{position:absolute;right:32px;top:50%;transform:translateY(-50%);z-index:1;min-width:190px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(4px);text-align:right}',
+    '#ax-portal-hero .ax-credits .ax-cr-num{font-size:30px;font-weight:700;line-height:1.1;color:#fff}',
+    '#ax-portal-hero .ax-credits .ax-cr-lbl{font-size:13px;font-weight:600;color:#fff;margin-top:2px}',
+    '#ax-portal-hero .ax-credits .ax-cr-sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:4px}',
+    '#ax-portal-hero .ax-credits.ax-low{background:#fff7e6;border-color:#f5c26b}',
+    '#ax-portal-hero .ax-credits.ax-low .ax-cr-num,#ax-portal-hero .ax-credits.ax-low .ax-cr-lbl{color:#92400e}',
+    '#ax-portal-hero .ax-credits.ax-low .ax-cr-sub{color:#a16207}',
+    '#ax-portal-hero .ax-credits.ax-out{background:#fff;border-color:#fecaca}',
+    '#ax-portal-hero .ax-credits.ax-out .ax-cr-num,#ax-portal-hero .ax-credits.ax-out .ax-cr-lbl{color:#b91c1c}',
+    '#ax-portal-hero .ax-credits.ax-out .ax-cr-sub{color:#991b1b}',
+    '@media (min-width:768px){#ax-portal-hero{padding-right:260px!important}}',
+    '@media (max-width:767px){#ax-portal-hero .ax-credits{position:static;transform:none;margin-top:16px;text-align:left}}',
     '#ax-portal-hero .ax-hero-btns a.ax-ghost{background:rgba(255,255,255,.16);color:#fff!important;box-shadow:none;border:1px solid rgba(255,255,255,.35)}',
     'body[data-route="Workspaces/Accutx Portal"] .ce-block .h4,body[data-route="Workspaces/Accutx Portal"] .ce-header{color:#0f172a}',
     'body[data-route="Workspaces/Accutx Portal"] .shortcut-widget-box{position:relative;min-height:92px;border-radius:14px!important;border:1px solid color-mix(in srgb,var(--axc,#C8161E) 22%,#fff)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--axc,#C8161E) 10%,#fff) 0%,#fff 70%)!important;box-shadow:0 2px 6px rgba(16,24,40,.05)!important;padding:16px 16px 16px 76px!important;transition:transform .15s,box-shadow .15s}',
@@ -429,7 +441,9 @@ $(document).on("app_ready", function () {
       if (canSell) btns.appendChild(linkTo("Customers", "customer", "ax-ghost"));
       h.appendChild(btns);
       main.insertBefore(h, main.firstChild);
+      portalHome.creditsAt = 0;
     }
+    portalCredits(main.querySelector("#ax-portal-hero"));
     var tiles = main.querySelectorAll(".shortcut-widget-box");
     if (!tiles.length) { // shortcuts render after the workspace loads: try again shortly
       portalHome.tries = (portalHome.tries || 0) + 1;
@@ -445,6 +459,26 @@ $(document).on("app_ready", function () {
       var ic = mk("span", "ax-sc-ico"); ic.innerHTML = window.AX_ICON(m[1], 22);
       w.insertBefore(ic, w.firstChild);
     });
+  }
+
+  // E-invoice credits card in the banner (refreshed at most every 30 s while the workspace is open)
+  function portalCredits(h) {
+    if (!h || Date.now() - (portalHome.creditsAt || 0) < 30000) return;
+    portalHome.creditsAt = Date.now();
+    var co = frappe.defaults && frappe.defaults.get_user_default && frappe.defaults.get_user_default("Company");
+    frappe.call({ method: "accutx_portal.einvoice.credits.get_credits", type: "GET", freeze: false, args: co ? { company: co } : {},
+      callback: function (r) {
+        var c = r && r.message; var box = h.querySelector(".ax-credits");
+        if (!c) { if (box) box.remove(); return; }
+        if (!box) { box = mk("div", "ax-credits"); h.appendChild(box); }
+        box.className = "ax-credits" + (c.remaining <= 0 ? " ax-out" : (c.remaining <= Math.max(30, c.total * 0.1) ? " ax-low" : ""));
+        box.innerHTML = "";
+        box.appendChild(mk("div", "ax-cr-num", String(c.remaining)));
+        box.appendChild(mk("div", "ax-cr-lbl", __("E-invoice credits left")));
+        box.appendChild(mk("div", "ax-cr-sub", c.remaining <= 0 ? __("Sending paused. Contact Accutx to top up.")
+          : __("{0} used of {1}", [c.used, c.total])));
+      },
+      error: function () {} });
   }
 
   function apply() {
