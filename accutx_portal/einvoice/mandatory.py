@@ -9,6 +9,8 @@ electronic identifier) is the fixed scheme 0235. They are checked here only
 where the request body carries them.
 """
 
+import re
+
 import frappe
 from frappe import _
 
@@ -28,7 +30,7 @@ HEADER_FIELDS = [
     (15, "Seller tax identifier (Company Tax ID / TRN)", "seller", "vatIdentifier"),
     (17, "Seller address line 1 (Company Address)", "seller", "addressLine1"),
     (18, "Seller city (Company Address)", "seller", "city"),
-    (19, "Seller country subdivision (emirate in the Company Address State or City)", "seller", "uaeStateCodes"),
+    (19, "Seller country subdivision (Emirate on the Company Address)", "seller", "uaeStateCodes"),
     (20, "Seller country code (Company Address Country)", "seller", "countryCode"),
     (21, "Buyer name", "buyer", "buyerName"),
     (22, "Buyer electronic address (customer TRN)", "buyer", "electronicAddress"),
@@ -90,7 +92,7 @@ def missing_fields(body):
         missing.append("6. Payment due date")
     # 28. Buyer country subdivision: an emirate for a UAE buyer.
     if (buyer.get("countryCode") or "").upper() == "AE" and _blank(buyer.get("uaeStateCodes")):
-        missing.append("28. Buyer country subdivision (emirate in the Customer Address State or City)")
+        missing.append("28. Buyer country subdivision (Emirate on the Customer Address)")
 
     # 35-38. Tax breakdown: every category used needs its code, and the standard rate its rate.
     det = body.get("invoiceDetail") or {}
@@ -125,7 +127,11 @@ def validate_sales_invoice(doc, method=None):
     from accutx_portal.einvoice.payload import build_sales_invoice
 
     st = frappe.get_doc("Micro Vista Settings", doc.company)
-    missing = missing_fields(build_sales_invoice(doc, st))
+    body = build_sales_invoice(doc, st)
+    missing = missing_fields(body)
+    ttype = body["invoice"].get("invoiceTransactionTypeCode") or ""
+    if ttype and not re.fullmatch(r"[01]{8}", ttype):
+        missing.append(f"5. Invoice transaction type code must be 8 digits of 1 or 0, not {ttype}")
     if missing:
         frappe.throw(
             _("This invoice is missing fields that are mandatory for a UAE e-invoice (PINT AE):")
