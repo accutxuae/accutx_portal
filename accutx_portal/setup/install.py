@@ -55,7 +55,7 @@ def after_install():
 
 _mv = {"read_only": 1, "no_copy": 1, "allow_on_submit": 1, "print_hide": 1}
 MV_SALES_INVOICE_FIELDS = [
-    dict(_mv, fieldname="custom_mv_section", label="E-Invoice (Micro Vista)", fieldtype="Section Break",
+    dict(_mv, fieldname="custom_mv_section", label="E-Invoice", fieldtype="Section Break",
          insert_after="company_tax_id", collapsible=1),
     dict(_mv, fieldname="custom_mv_einvoice_status", label="E-Invoice Status", fieldtype="Select",
          options="\nPending\nGenerated\nFailed\nCancelled", insert_after="custom_mv_section",
@@ -75,7 +75,11 @@ MV_SALES_INVOICE_FIELDS = [
                  "\n42 - Payment to bank account\n48 - Bank card\n49 - Direct debit",
          insert_after="custom_mv_transaction_type", read_only=0, allow_on_submit=0,
          description="Blank uses the code in Micro Vista Settings."),
-    dict(_mv, fieldname="custom_mv_remark", label="Remark", fieldtype="Small Text", insert_after="custom_mv_transaction_type"),
+    # Micro Vista's raw answers are long: keep them on their own tab, after More Info.
+    dict(_mv, fieldname="custom_uae_compliance_tab", label="UAE Compliance", fieldtype="Tab Break",
+         insert_after="remarks"),
+    dict(_mv, fieldname="custom_mv_remark", label="Remark", fieldtype="Small Text",
+         insert_after="custom_uae_compliance_tab"),
 ]
 
 

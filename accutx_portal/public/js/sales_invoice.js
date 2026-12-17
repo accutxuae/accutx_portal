@@ -7,9 +7,9 @@ frappe.ui.form.on("Sales Invoice", {
         const canResend = st === "Failed" || (st === "Pending" && (remark.startsWith("Validation failed") || remark.startsWith("HTTP")));
         if (!canResend) return;
         frm.add_custom_button(__("Resubmit to Micro Vista"), () => {
-            frappe.confirm(__("Send this invoice to Micro Vista again? Fix the errors in the Remark first."), () => {
+            frappe.confirm(__("Send this invoice to Micro Vista again? Fix the errors in the Remark (UAE Compliance tab) first."), () => {
                 frappe.call({ method: "accutx_portal.einvoice.outbound.resubmit", args: { name: frm.doc.name }, freeze: true }).then(() => {
-                    frappe.show_alert({ message: __("Queued. Micro Vista's answer appears in the Remark within about a minute."), indicator: "green" });
+                    frappe.show_alert({ message: __("Queued. Micro Vista\'s answer appears in the Remark on the UAE Compliance tab within about a minute."), indicator: "green" });
                     frm.reload_doc();
                 });
             });
