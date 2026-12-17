@@ -1,6 +1,34 @@
 // Ported from accutxerp Client Script "Micro Vista - Resubmit Button" (tested).
+const ACCUTX_EINV_COLORS = { Pending: "orange", Generated: "green", Failed: "red", Cancelled: "gray" };
+
+// Title: the invoice number (e.g. INV-00001) instead of the customer name.
+function accutx_title_is_name(frm) {
+    if (!frm.toolbar || frm.toolbar.__accutx_title) return;
+    const orig = frm.toolbar.set_title.bind(frm.toolbar);
+    frm.toolbar.set_title = function () {
+        orig();
+        if (!frm.is_new()) frm.page.set_title(frm.doc.name);
+    };
+    frm.toolbar.__accutx_title = true;
+    frm.toolbar.set_title();
+}
+
+// E-Invoice status pill next to the payment status pill.
+function accutx_einvoice_pill(frm) {
+    const area = frm.page.indicator && frm.page.indicator.parent();
+    if (!area || !area.length) return;
+    area.find(".accutx-einv-pill").remove();
+    const st = frm.doc.custom_mv_einvoice_status;
+    if (frm.is_new() || !st) return;
+    $(`<span class="indicator-pill no-indicator-dot whitespace-nowrap accutx-einv-pill ${ACCUTX_EINV_COLORS[st] || "gray"}"
+             style="margin-left: var(--margin-sm, 8px)" title="${__("E-Invoice Status")}">
+         <span>${__("E-Invoice")}: ${__(st)}</span></span>`).insertAfter(frm.page.indicator);
+}
+
 frappe.ui.form.on("Sales Invoice", {
     refresh(frm) {
+        accutx_title_is_name(frm);
+        accutx_einvoice_pill(frm);
         if (frm.doc.docstatus !== 1) return;
         const st = frm.doc.custom_mv_einvoice_status || "";
         const remark = frm.doc.custom_mv_remark || "";
@@ -9,32 +37,11 @@ frappe.ui.form.on("Sales Invoice", {
         frm.add_custom_button(__("Resubmit to Micro Vista"), () => {
             frappe.confirm(__("Send this invoice to Micro Vista again? Fix the errors in the Remark (UAE Compliance tab) first."), () => {
                 frappe.call({ method: "accutx_portal.einvoice.outbound.resubmit", args: { name: frm.doc.name }, freeze: true }).then(() => {
-                    frappe.show_alert({ message: __("Queued. Micro Vista\'s answer appears in the Remark on the UAE Compliance tab within about a minute."), indicator: "green" });
+                    frappe.show_alert({ message: __("Queued. Micro Vista's answer appears in the Remark on the UAE Compliance tab within about a minute."), indicator: "green" });
                     frm.reload_doc();
                 });
             });
         }, __("E-Invoice"));
-    }
+    },
+    custom_mv_einvoice_status: accutx_einvoice_pill,
 });
-
-// Own-company invoice numbering (Sales Invoice Series): the standard series dropdown is ignored
-// when the company has one, so hide it and show the number the invoice will get.
-frappe.ui.form.on("Sales Invoice", {
-    refresh(frm) { accutx_show_series(frm); },
-    company(frm) { accutx_show_series(frm); },
-    is_return(frm) { accutx_show_series(frm); },
-});
-
-function accutx_show_series(frm) {
-    if (!frm.is_new() || !frm.doc.company) return;
-    frappe.call({
-        method: "accutx_portal.accutx_portal.doctype.sales_invoice_series.sales_invoice_series.get_for_company",
-        args: { company: frm.doc.company },
-    }).then(r => {
-        const s = r.message;
-        frm.toggle_display("naming_series", !s);
-        if (!s) return;
-        const next = (frm.doc.is_return && s.next_credit_note_name) || s.next_invoice_name;
-        frm.set_intro(__("This will be numbered from your Sales Invoice Series, next number {0}.", [next.bold()]), "blue");
-    });
-}
