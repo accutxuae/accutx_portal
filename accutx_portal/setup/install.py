@@ -123,7 +123,10 @@ def make_custom_fields():
             ],
             "Customer": [dict(company_link, insert_after="customer_group")],
             "Supplier": [dict(company_link, insert_after="supplier_group")],
-            "Item": [dict(company_link, insert_after="item_group")],
+            # Company, then the PINT AE item type (BTAE-13) and its codes: ibr-184-ae (Goods: item
+            # classification code, ibt-158), ibr-185-ae (Services: service accounting code, BTAE-17),
+            # ibr-186-ae (Both: both codes).
+            "Item": [dict(company_link, insert_after="item_group")] + ITEM_EINVOICE_FIELDS,
             # Address/Contact link to parties through a child table, so they
             # need their own Company field to be isolated per customer.
             "Sales Invoice": MV_SALES_INVOICE_FIELDS,
@@ -139,10 +142,6 @@ def make_custom_fields():
                      "description": "e.g. H87 piece, KGM kilogram, MTR metre, LTR litre, HUR hour. "
                                     "Blank uses the code in Micro Vista Settings."}],
             "Contact": [dict(company_link, insert_after="company_name")],
-            # PINT AE item type (BTAE-13) and its codes: ibr-184-ae (Goods: item classification
-            # code, ibt-158), ibr-185-ae (Services: service accounting code, BTAE-17),
-            # ibr-186-ae (Both: both codes).
-            "Item": ITEM_EINVOICE_FIELDS,
             "Sales Invoice Item": SI_ITEM_EINVOICE_FIELDS,
         },
         update=True,
@@ -253,3 +252,41 @@ def make_module_profile():
         doc.module_profile_name = MODULE_PROFILE
     doc.set("block_modules", [{"module": m} for m in blocked])
     doc.save(ignore_permissions=True)
+
+
+EINVOICE_FIELDS = {
+    "Item": ["custom_einvoice_item_type", "custom_item_classification_code", "custom_service_accounting_code"],
+    "Sales Invoice Item": ["custom_einvoice_item_type", "custom_item_classification_code",
+                           "custom_service_accounting_code"],
+    "Customer": ["custom_buyer_category", "custom_uae_vat_registered", "custom_peppol_registered", "custom_trn",
+                 "custom_peppol_tin", "custom_legal_registration_id", "custom_legal_registration_type",
+                 "custom_licence_issuing_authority", "custom_passport_issuing_country"],
+    "Sales Invoice": ["custom_mv_payment_means", "custom_mv_transaction_type"],
+    "UOM": ["custom_mv_unit_code"],
+    "Address": ["emirate"],
+}
+
+
+def _field_status():
+    return {dt: {f: bool(frappe.db.exists("Custom Field", {"dt": dt, "fieldname": f})
+                         or frappe.get_meta(dt).has_field(f)) for f in fields}
+            for dt, fields in EINVOICE_FIELDS.items()}
+
+
+@frappe.whitelist(methods=["GET", "POST"])
+def repair_einvoice_fields():
+    """System Manager: create the e-invoice custom fields now (what migrate does) and report
+    which exist. Open /api/method/accutx_portal.setup.install.repair_einvoice_fields while logged in."""
+    frappe.only_for("System Manager")
+    before = _field_status()
+    try:
+        make_custom_fields()
+        make_einvoice_mandatory()
+        frappe.db.commit()
+        error = None
+    except Exception:
+        frappe.db.rollback()
+        error = frappe.get_traceback()[-3000:]
+    for dt in EINVOICE_FIELDS:
+        frappe.clear_cache(doctype=dt)
+    return {"before": before, "after": _field_status(), "error": error}
