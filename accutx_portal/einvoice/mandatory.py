@@ -138,3 +138,36 @@ def validate_sales_invoice(doc, method=None):
             + "<br><br>" + "<br>".join(frappe.utils.escape_html(m) for m in missing),
             title=_("E-Invoice mandatory fields missing"),
         )
+
+
+def _party_address(doctype, name):
+    from accutx_portal.einvoice.payload import _first_linked_address
+
+    field = "customer_primary_address" if doctype == "Customer" else "supplier_primary_address"
+    addr = None
+    if frappe.get_meta(doctype).has_field(field):
+        addr = frappe.db.get_value(doctype, name, field)
+    return addr or _first_linked_address(doctype, name)
+
+
+@frappe.whitelist()
+def party_missing(doctype, name):
+    """E-invoice (PINT AE) fields missing on a Customer or Supplier and its address."""
+    if doctype not in ("Customer", "Supplier"):
+        frappe.throw(_("Only Customer or Supplier"))
+    doc = frappe.get_doc(doctype, name)
+    doc.check_permission("read")
+    missing = []
+    if not (doc.tax_id or "").strip():
+        missing.append(_("Tax ID (TRN)"))
+    addr_name = _party_address(doctype, name)
+    if not addr_name:
+        missing.append(_("Address (Address Line 1, City, Emirate, Country)"))
+        return missing
+    addr = frappe.get_doc("Address", addr_name)
+    for field, label in (("address_line1", "Address Line 1"), ("city", "City"), ("country", "Country")):
+        if not addr.get(field):
+            missing.append(_("{0} on address {1}").format(_(label), addr_name))
+    if addr.country == "United Arab Emirates" and addr.meta.has_field("emirate") and not addr.get("emirate"):
+        missing.append(_("Emirate on address {0}").format(addr_name))
+    return missing

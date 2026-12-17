@@ -40,6 +40,7 @@ EDIT = ["read", "write", "create", "print", "email", "report", "export"]
 
 def after_install():
     make_custom_fields()
+    make_einvoice_mandatory()
     make_roles()
     make_permissions()
     make_role_profiles()
@@ -121,6 +122,24 @@ def make_custom_fields():
             "fieldname": "emirate", "label": "Emirate", "fieldtype": "Select", "insert_after": "state",
             "options": "\nAbu Dhabi\nAjman\nDubai\nFujairah\nRas Al Khaimah\nSharjah\nUmm Al Quwain",
         }]})
+
+
+def make_einvoice_mandatory():
+    """Mark the master-data fields a UAE e-invoice needs (PINT AE) as required on the forms."""
+    from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+    for dt in ("Customer", "Supplier"):
+        # PINT AE 22-24 (buyer) / 15 (seller on inbound): the TRN
+        make_property_setter(dt, "tax_id", "reqd", "1", "Check", validate_fields_for_doctype=False)
+        make_property_setter(dt, "tax_id", "label", "Tax ID (TRN)", "Data", validate_fields_for_doctype=False)
+        make_property_setter(dt, "tax_id", "description",
+                             "15-digit UAE Tax Registration Number, required for e-invoicing",
+                             "Text", validate_fields_for_doctype=False)
+    # PINT AE 19 / 28: emirate of a UAE address (address line 1, city and country are already required)
+    if frappe.get_meta("Address").has_field("emirate"):
+        make_property_setter("Address", "emirate", "mandatory_depends_on",
+                             'eval:doc.country=="United Arab Emirates"', "Code",
+                             validate_fields_for_doctype=False)
 
 
 def make_roles():
