@@ -16,3 +16,25 @@ frappe.ui.form.on("Sales Invoice", {
         }, __("E-Invoice"));
     }
 });
+
+// Own-company invoice numbering (Sales Invoice Series): the standard series dropdown is ignored
+// when the company has one, so hide it and show the number the invoice will get.
+frappe.ui.form.on("Sales Invoice", {
+    refresh(frm) { accutx_show_series(frm); },
+    company(frm) { accutx_show_series(frm); },
+    is_return(frm) { accutx_show_series(frm); },
+});
+
+function accutx_show_series(frm) {
+    if (!frm.is_new() || !frm.doc.company) return;
+    frappe.call({
+        method: "accutx_portal.accutx_portal.doctype.sales_invoice_series.sales_invoice_series.get_for_company",
+        args: { company: frm.doc.company },
+    }).then(r => {
+        const s = r.message;
+        frm.toggle_display("naming_series", !s);
+        if (!s) return;
+        const next = (frm.doc.is_return && s.next_credit_note_name) || s.next_invoice_name;
+        frm.set_intro(__("This will be numbered from your Sales Invoice Series, next number {0}.", [next.bold()]), "blue");
+    });
+}

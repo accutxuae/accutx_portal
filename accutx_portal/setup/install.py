@@ -18,6 +18,8 @@ SALES_DOCTYPES = {
     "Customer": "edit",
     "Item": "edit",
     "Micro Vista Settings": "edit",
+    # own company's invoice numbering (Document Naming Settings is site-wide, so not that)
+    "Sales Invoice Series": "edit",
 }
 PURCHASE_DOCTYPES = {
     "Purchase Invoice": "full",
