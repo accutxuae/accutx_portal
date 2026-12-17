@@ -18,7 +18,11 @@ after_migrate = "accutx_portal.setup.install.after_install"
 # so the Company user permission isolates them per customer.
 _stamp = {"before_insert": "accutx_portal.permissions.set_company_from_user"}
 doc_events = {
-    "Sales Invoice": {"on_submit": "accutx_portal.einvoice.outbound.queue_sales_invoice"},
+    "Sales Invoice": {
+        # Refuse to submit when a PINT AE mandatory field is missing (Micro Vista enabled only).
+        "before_submit": "accutx_portal.einvoice.mandatory.validate_sales_invoice",
+        "on_submit": "accutx_portal.einvoice.outbound.queue_sales_invoice",
+    },
     "Customer": _stamp,
     "Supplier": _stamp,
     "Item": _stamp,

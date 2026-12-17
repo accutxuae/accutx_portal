@@ -8,6 +8,7 @@ from frappe import _
 
 from accutx_portal.einvoice import credits
 from accutx_portal.einvoice.client import MicroVistaClient, MicroVistaError, enabled_settings
+from accutx_portal.einvoice.mandatory import missing_fields
 from accutx_portal.einvoice.payload import build_sales_invoice
 
 
@@ -96,7 +97,19 @@ def _send_one(client, st, name):
     si = frappe.get_doc("Sales Invoice", name)
     validate_only = st.validate_only
     try:
-        res = client.einvoice("validate-invoice" if validate_only else "generate-invoice", json=build_sales_invoice(si, st))
+        body = build_sales_invoice(si, st)
+    except Exception:
+        _set(name, {"custom_mv_remark": "Could not build the e-invoice: " + frappe.get_traceback()[-1500:]})
+        frappe.log_error(f"Micro Vista payload error {name}")
+        return
+    missing = missing_fields(body)
+    if missing:
+        # Not sent, so no credit is used. Fix the fields, then press Resubmit.
+        _set(name, {"custom_mv_einvoice_status": "Failed",
+                    "custom_mv_remark": ("Not sent. Mandatory e-invoice fields missing:\n" + "\n".join(missing))[:8000]})
+        return
+    try:
+        res = client.einvoice("validate-invoice" if validate_only else "generate-invoice", json=body)
     except MicroVistaError as e:
         prefix = "HTTP "
         values = {}
