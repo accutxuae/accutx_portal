@@ -39,6 +39,49 @@ def _country(addr):
     return (frappe.db.get_value("Country", addr.country, "code") or "ae").upper()
 
 
+def _unit_code(uom):
+    if not uom or not frappe.get_meta("UOM").has_field("custom_mv_unit_code"):
+        return None
+    return (frappe.db.get_value("UOM", uom, "custom_mv_unit_code") or "").strip().upper() or None
+
+
+CUSTOMER_EINVOICE_FIELDS = (
+    "custom_buyer_category", "custom_uae_vat_registered", "custom_peppol_registered", "custom_trn",
+    "custom_peppol_tin", "custom_legal_registration_id", "custom_legal_registration_type",
+    "custom_licence_issuing_authority", "custom_passport_issuing_country",
+)
+
+
+def _customer_einvoice(customer):
+    meta = frappe.get_meta("Customer")
+    fields = ["tax_id", "customer_type"] + [f for f in CUSTOMER_EINVOICE_FIELDS if meta.has_field(f)]
+    return frappe.db.get_value("Customer", customer, fields, as_dict=True) or {}
+
+
+ITEM_TYPE_CODES = {"Goods": "G", "Services": "S", "Both": "B"}
+
+
+def _item_codes(it):
+    """(item type G/S/B, item classification code, service accounting code) for an invoice line.
+
+    The line's own fields (fetched from the Item) win; then the Item master; items not yet
+    classified fall back to the old rule (stock item = Goods) and the Customs Tariff Number.
+    """
+    meta = frappe.get_meta("Item")
+    fields = ["is_stock_item", "customs_tariff_number"] + [
+        f for f in ("custom_einvoice_item_type", "custom_item_classification_code", "custom_service_accounting_code")
+        if meta.has_field(f)]
+    iv = frappe.db.get_value("Item", it.item_code, fields, as_dict=True) or {}
+    label = it.get("custom_einvoice_item_type") or iv.get("custom_einvoice_item_type")
+    hs = (it.get("custom_item_classification_code") or iv.get("custom_item_classification_code")
+          or iv.get("customs_tariff_number") or "").strip()
+    sac = (it.get("custom_service_accounting_code") or iv.get("custom_service_accounting_code") or "").strip()
+    if label in ITEM_TYPE_CODES:
+        return ITEM_TYPE_CODES[label], hs or None, sac or None
+    itype = "G" if iv.get("is_stock_item") else "S"
+    return itype, hs or None, (sac or (hs if itype == "S" else "")) or None
+
+
 def build_sales_invoice(si, st):
     sign = -1 if si.is_return else 1  # noqa: F841  (amounts are sent as absolute values)
     caddr = _address(si.company_address or _first_linked_address("Company", si.company))
@@ -47,7 +90,16 @@ def build_sales_invoice(si, st):
         or frappe.db.get_value("Customer", si.customer, "customer_primary_address")
         or _first_linked_address("Customer", si.customer)
     )
-    buyer_trn = (si.tax_id or frappe.db.get_value("Customer", si.customer, "tax_id") or "").strip()
+    cust = _customer_einvoice(si.customer)
+    if cust.get("custom_uae_vat_registered"):
+        # Classified customer (E-Invoicing tab): Tax ID does not replace TRN.
+        buyer_trn = (cust.get("custom_trn") or "").strip() if cust.get("custom_uae_vat_registered") == "Yes" else ""
+    else:
+        buyer_trn = (si.tax_id or cust.get("tax_id") or "").strip()
+    if cust.get("custom_peppol_registered"):
+        buyer_tin = (cust.get("custom_peppol_tin") or "").strip() if cust.get("custom_peppol_registered") == "Yes" else ""
+    else:
+        buyer_tin = buyer_trn[:10] if len(buyer_trn) >= 10 else ""
     seller_trn = (si.company_tax_id or frappe.db.get_value("Company", si.company, "tax_id") or "").strip()
 
     inv_rate = sum(flt(t.rate) for t in si.taxes if t.charge_type == "On Net Total")
@@ -64,16 +116,14 @@ def build_sales_invoice(si, st):
         vat = abs(flt(it.get("tax_amount"))) or round(net * flt(rate) / 100.0, 2)
         taxable[cat] += net
         taxamt[cat] += vat
-        iv = frappe.db.get_value("Item", it.item_code, ["is_stock_item", "customs_tariff_number"], as_dict=True) or {}
-        hs = iv.get("customs_tariff_number")
-        itype = "G" if iv.get("is_stock_item") else "S"
+        itype, hs, sac = _item_codes(it)
         gross = abs(flt(it.price_list_rate or it.rate))
         items.append({
             "invoiceLineIdentifier": str(it.idx),
             "itemType": itype,
-            "itemClassificationIdentifier": hs if (hs and itype == "G") else None,
-            "itemClassificationSchemeIdentifier": (st.item_classification_type or "HS") if (hs and itype == "G") else None,
-            "serviceAccountingCode": hs if (hs and itype == "S") else None,
+            "itemClassificationIdentifier": hs if (hs and itype in ("G", "B")) else None,
+            "itemClassificationSchemeIdentifier": (st.item_classification_type or "HS") if (hs and itype in ("G", "B")) else None,
+            "serviceAccountingCode": sac if (sac and itype in ("S", "B")) else None,
             "itemSellerIdentifier": it.item_code,
             "itemName": it.item_name,
             "itemDescription": (it.description or it.item_name or "")[:500],
@@ -82,7 +132,7 @@ def build_sales_invoice(si, st):
             "itemPriceDiscount": abs(gross - flt(it.net_rate)) if it.price_list_rate else 0,
             "itemNetPrice": abs(flt(it.net_rate)),
             "invoicedQuantity": abs(flt(it.qty)),
-            "invoicedQuantityUnitOfMeasureCode": st.unit_code or "H87",
+            "invoicedQuantityUnitOfMeasureCode": _unit_code(it.uom) or st.unit_code or "H87",
             "invoiceLineNetAmount": net,
             "invoicedItemTaxCategoryCode": cat,
             "invoicedItemTaxRate": rate,
@@ -97,7 +147,7 @@ def build_sales_invoice(si, st):
         fields=["iban", "bank_account_no", "account_name", "bank"], order_by="is_default desc", limit=1,
     )
     payment = {
-        "paymentMeansTypeCode": st.payment_means_code or "30",
+        "paymentMeansTypeCode": (si.get("custom_mv_payment_means") or "").split(" ")[0] or st.payment_means_code or "30",
         "paymentDueDate": (str(si.due_date) + "T00:00:00") if si.due_date else None,
     }
     if banks and (banks[0].iban or banks[0].bank_account_no):
@@ -144,9 +194,14 @@ def build_sales_invoice(si, st):
             "buyerName": si.customer_name,
             "buyerCode": si.customer,
             "vatIdentifier": buyer_trn or None,
-            "tin": buyer_trn[:10] if len(buyer_trn) >= 10 else None,
-            "electronicAddress": buyer_trn[:10] if len(buyer_trn) >= 10 else None,
-            "electronicAddressSchemeIdentifier": (st.electronic_address_scheme or "0235") if len(buyer_trn) >= 10 else None,
+            "tin": buyer_tin or None,
+            "electronicAddress": buyer_tin or None,
+            "electronicAddressSchemeIdentifier": (st.electronic_address_scheme or "0235") if buyer_tin else None,
+            "legalRegistrationIdentifier": cust.get("custom_legal_registration_id") or None,
+            "legalRegistrationIdentifierType": cust.get("custom_legal_registration_type") or None,
+            "authorityName": cust.get("custom_licence_issuing_authority") or None,
+            "passportIssuingCountryCode": (frappe.db.get_value("Country", cust.get("custom_passport_issuing_country"), "code") or "").upper() or None
+            if cust.get("custom_passport_issuing_country") else None,
             "addressLine1": baddr.address_line1 if baddr else None,
             "addressLine2": baddr.address_line2 if baddr else None,
             "city": baddr.city if baddr else None,

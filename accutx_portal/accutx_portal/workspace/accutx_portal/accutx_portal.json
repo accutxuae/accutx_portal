@@ -8,7 +8,7 @@
  "is_hidden": 0,
  "icon": "file",
  "sequence_id": 1.0,
- "modified": "2026-12-15 18:00:00.000000",
+ "modified": "2026-12-17 16:00:00.000000",
  "owner": "Administrator",
  "roles": [
   {
@@ -85,6 +85,13 @@
    "label": "Micro Vista Settings",
    "doc_view": "List",
    "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Sales Invoice Series",
+   "label": "Sales Invoice Series",
+   "doc_view": "List",
+   "color": "Grey"
   }
  ],
  "links": [],
@@ -92,5 +99,5 @@
  "number_cards": [],
  "custom_blocks": [],
  "quick_lists": [],
- "content": "[{\"id\": \"hdr\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Sales E-Invoicing</b></span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Invoice\", \"col\": 4}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Customer\", \"col\": 4}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item\", \"col\": 4}}, {\"id\": \"hdr2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Purchase E-Invoicing</b></span>\", \"col\": 12}}, {\"id\": \"p0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inbound E-Invoices\", \"col\": 4}}, {\"id\": \"p1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Needs Review\", \"col\": 4}}, {\"id\": \"p2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reconciliation\", \"col\": 4}}, {\"id\": \"p3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Invoice\", \"col\": 4}}, {\"id\": \"p4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Supplier\", \"col\": 4}}, {\"id\": \"hdr3\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Setup</b></span>\", \"col\": 12}}, {\"id\": \"x0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Micro Vista Settings\", \"col\": 4}}]"
+ "content": "[{\"id\": \"hdr\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Sales E-Invoicing</b></span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Invoice\", \"col\": 4}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Customer\", \"col\": 4}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item\", \"col\": 4}}, {\"id\": \"hdr2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Purchase E-Invoicing</b></span>\", \"col\": 12}}, {\"id\": \"p0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inbound E-Invoices\", \"col\": 4}}, {\"id\": \"p1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Needs Review\", \"col\": 4}}, {\"id\": \"p2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Reconciliation\", \"col\": 4}}, {\"id\": \"p3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Invoice\", \"col\": 4}}, {\"id\": \"p4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Supplier\", \"col\": 4}}, {\"id\": \"hdr3\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Setup</b></span>\", \"col\": 12}}, {\"id\": \"x0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Micro Vista Settings\", \"col\": 4}}, {\"id\": \"x1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Invoice Series\", \"col\": 4}}]"
 }
