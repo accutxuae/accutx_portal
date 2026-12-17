@@ -11,7 +11,8 @@ Self-service customer portal for UAE e-invoicing on ERPNext v15. Many customers 
 
    A default User Permission limits the user to their own Company.
 4. **Micro Vista Settings**: one record per Company. The API fields are placeholders until Microvista's API docs arrive.
-5. **Workspace** "Accutx Portal" has shortcuts to the doctypes above. A shortcut is only shown when the user has access to that doctype.
+5. **Sales Invoice Series**: each customer sets their own invoice number prefix (e.g. `INV-.YYYY.-`), number of digits and last number used, plus an optional separate credit note series. Behind it is one Frappe *Document Naming Rule* per company (condition `company = <their company>`), created and updated by the app. Portal users never get Document Naming Settings, because that screen is shared by every company on the site and its counter is reserved to System Manager. The running number does not restart each year; set Last Number Used to 0 in January if you want that.
+6. **Workspace** "Accutx Portal" has shortcuts to the doctypes above. A shortcut is only shown when the user has access to that doctype.
 
 ## Isolation
 - Custom `company` Link fields are added to Customer, Supplier, Item, Address and Contact, and filled automatically from the user's default Company. An Item's defaults are tied to the same Company.
