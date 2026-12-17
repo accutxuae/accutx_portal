@@ -77,6 +77,33 @@ MV_SALES_INVOICE_FIELDS = [
 ]
 
 
+ITEM_EINVOICE_FIELDS = [
+    {"fieldname": "custom_einvoice_item_type", "label": "E-Invoice Item Type", "fieldtype": "Select",
+     "options": "\nGoods\nServices\nBoth", "reqd": 1, "allow_in_quick_entry": 1, "insert_after": "company", "in_standard_filter": 1,
+     "description": "PINT AE item type (BTAE-13)"},
+    {"fieldname": "custom_item_classification_code", "label": "Item Classification Code (HS)", "fieldtype": "Data",
+     "insert_after": "custom_einvoice_item_type", "allow_in_quick_entry": 1,
+     "depends_on": "eval:['Goods','Both'].includes(doc.custom_einvoice_item_type)",
+     "mandatory_depends_on": "eval:['Goods','Both'].includes(doc.custom_einvoice_item_type)",
+     "description": "Commodity / HS code, required for Goods and Both"},
+    {"fieldname": "custom_service_accounting_code", "label": "Service Accounting Code", "fieldtype": "Data",
+     "insert_after": "custom_item_classification_code", "allow_in_quick_entry": 1,
+     "depends_on": "eval:['Services','Both'].includes(doc.custom_einvoice_item_type)",
+     "mandatory_depends_on": "eval:['Services','Both'].includes(doc.custom_einvoice_item_type)",
+     "description": "Required for Services and Both (BTAE-17)"},
+]
+_line = {"read_only": 1, "print_hide": 1}
+SI_ITEM_EINVOICE_FIELDS = [
+    dict(_line, fieldname="custom_einvoice_item_type", label="E-Invoice Item Type", fieldtype="Data",
+         fetch_from="item_code.custom_einvoice_item_type", insert_after="item_name", in_list_view=1, columns=1),
+    dict(_line, fieldname="custom_item_classification_code", label="Item Classification Code (HS)",
+         fieldtype="Data", fetch_from="item_code.custom_item_classification_code",
+         insert_after="custom_einvoice_item_type"),
+    dict(_line, fieldname="custom_service_accounting_code", label="Service Accounting Code", fieldtype="Data",
+         fetch_from="item_code.custom_service_accounting_code", insert_after="custom_item_classification_code"),
+]
+
+
 def make_custom_fields():
     company_link = {
         "fieldname": "company",
@@ -112,6 +139,11 @@ def make_custom_fields():
                      "description": "e.g. H87 piece, KGM kilogram, MTR metre, LTR litre, HUR hour. "
                                     "Blank uses the code in Micro Vista Settings."}],
             "Contact": [dict(company_link, insert_after="company_name")],
+            # PINT AE item type (BTAE-13) and its codes: ibr-184-ae (Goods: item classification
+            # code, ibt-158), ibr-185-ae (Services: service accounting code, BTAE-17),
+            # ibr-186-ae (Both: both codes).
+            "Item": ITEM_EINVOICE_FIELDS,
+            "Sales Invoice Item": SI_ITEM_EINVOICE_FIELDS,
         },
         update=True,
     )

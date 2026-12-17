@@ -58,6 +58,30 @@ def _customer_einvoice(customer):
     return frappe.db.get_value("Customer", customer, fields, as_dict=True) or {}
 
 
+ITEM_TYPE_CODES = {"Goods": "G", "Services": "S", "Both": "B"}
+
+
+def _item_codes(it):
+    """(item type G/S/B, item classification code, service accounting code) for an invoice line.
+
+    The line's own fields (fetched from the Item) win; then the Item master; items not yet
+    classified fall back to the old rule (stock item = Goods) and the Customs Tariff Number.
+    """
+    meta = frappe.get_meta("Item")
+    fields = ["is_stock_item", "customs_tariff_number"] + [
+        f for f in ("custom_einvoice_item_type", "custom_item_classification_code", "custom_service_accounting_code")
+        if meta.has_field(f)]
+    iv = frappe.db.get_value("Item", it.item_code, fields, as_dict=True) or {}
+    label = it.get("custom_einvoice_item_type") or iv.get("custom_einvoice_item_type")
+    hs = (it.get("custom_item_classification_code") or iv.get("custom_item_classification_code")
+          or iv.get("customs_tariff_number") or "").strip()
+    sac = (it.get("custom_service_accounting_code") or iv.get("custom_service_accounting_code") or "").strip()
+    if label in ITEM_TYPE_CODES:
+        return ITEM_TYPE_CODES[label], hs or None, sac or None
+    itype = "G" if iv.get("is_stock_item") else "S"
+    return itype, hs or None, (sac or (hs if itype == "S" else "")) or None
+
+
 def build_sales_invoice(si, st):
     sign = -1 if si.is_return else 1  # noqa: F841  (amounts are sent as absolute values)
     caddr = _address(si.company_address or _first_linked_address("Company", si.company))
@@ -92,16 +116,14 @@ def build_sales_invoice(si, st):
         vat = abs(flt(it.get("tax_amount"))) or round(net * flt(rate) / 100.0, 2)
         taxable[cat] += net
         taxamt[cat] += vat
-        iv = frappe.db.get_value("Item", it.item_code, ["is_stock_item", "customs_tariff_number"], as_dict=True) or {}
-        hs = iv.get("customs_tariff_number")
-        itype = "G" if iv.get("is_stock_item") else "S"
+        itype, hs, sac = _item_codes(it)
         gross = abs(flt(it.price_list_rate or it.rate))
         items.append({
             "invoiceLineIdentifier": str(it.idx),
             "itemType": itype,
-            "itemClassificationIdentifier": hs if (hs and itype == "G") else None,
-            "itemClassificationSchemeIdentifier": (st.item_classification_type or "HS") if (hs and itype == "G") else None,
-            "serviceAccountingCode": hs if (hs and itype == "S") else None,
+            "itemClassificationIdentifier": hs if (hs and itype in ("G", "B")) else None,
+            "itemClassificationSchemeIdentifier": (st.item_classification_type or "HS") if (hs and itype in ("G", "B")) else None,
+            "serviceAccountingCode": sac if (sac and itype in ("S", "B")) else None,
             "itemSellerIdentifier": it.item_code,
             "itemName": it.item_name,
             "itemDescription": (it.description or it.item_name or "")[:500],

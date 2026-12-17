@@ -115,6 +115,12 @@ def missing_fields(body):
         for no, label, key in LINE_FIELDS:
             if _blank(line.get(key)):
                 missing.append(f"{no}. {label} (row {ref})")
+        # PINT AE ibr-184/185/186-ae: codes required by the item type (set on the Item master)
+        itype = line.get("itemType")
+        if itype in ("G", "B") and _blank(line.get("itemClassificationIdentifier")):
+            missing.append(f"50. Item Classification Code (HS) on item {line.get('itemSellerIdentifier')} (row {ref})")
+        if itype in ("S", "B") and _blank(line.get("serviceAccountingCode")):
+            missing.append(f"50. Service Accounting Code on item {line.get('itemSellerIdentifier')} (row {ref})")
     missing.sort(key=lambda m: int(m.split(".", 1)[0]))  # in the MoF list's order
     return missing
 
