@@ -39,6 +39,12 @@ def _country(addr):
     return (frappe.db.get_value("Country", addr.country, "code") or "ae").upper()
 
 
+def _unit_code(uom):
+    if not uom or not frappe.get_meta("UOM").has_field("custom_mv_unit_code"):
+        return None
+    return (frappe.db.get_value("UOM", uom, "custom_mv_unit_code") or "").strip().upper() or None
+
+
 def build_sales_invoice(si, st):
     sign = -1 if si.is_return else 1  # noqa: F841  (amounts are sent as absolute values)
     caddr = _address(si.company_address or _first_linked_address("Company", si.company))
@@ -82,7 +88,7 @@ def build_sales_invoice(si, st):
             "itemPriceDiscount": abs(gross - flt(it.net_rate)) if it.price_list_rate else 0,
             "itemNetPrice": abs(flt(it.net_rate)),
             "invoicedQuantity": abs(flt(it.qty)),
-            "invoicedQuantityUnitOfMeasureCode": st.unit_code or "H87",
+            "invoicedQuantityUnitOfMeasureCode": _unit_code(it.uom) or st.unit_code or "H87",
             "invoiceLineNetAmount": net,
             "invoicedItemTaxCategoryCode": cat,
             "invoicedItemTaxRate": rate,
@@ -97,7 +103,7 @@ def build_sales_invoice(si, st):
         fields=["iban", "bank_account_no", "account_name", "bank"], order_by="is_default desc", limit=1,
     )
     payment = {
-        "paymentMeansTypeCode": st.payment_means_code or "30",
+        "paymentMeansTypeCode": (si.get("custom_mv_payment_means") or "").split(" ")[0] or st.payment_means_code or "30",
         "paymentDueDate": (str(si.due_date) + "T00:00:00") if si.due_date else None,
     }
     if banks and (banks[0].iban or banks[0].bank_account_no):

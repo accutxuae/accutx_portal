@@ -61,7 +61,17 @@ MV_SALES_INVOICE_FIELDS = [
     dict(_mv, fieldname="custom_mv_invoice_id", label="Micro Vista Invoice ID", fieldtype="Data", insert_after="custom_mv_uuid"),
     dict(_mv, fieldname="custom_mv_col", fieldtype="Column Break", insert_after="custom_mv_invoice_id"),
     dict(_mv, fieldname="custom_mv_generated_on", label="Generated On", fieldtype="Datetime", insert_after="custom_mv_col"),
-    dict(_mv, fieldname="custom_mv_transaction_type", label="Transaction Type", fieldtype="Data", insert_after="custom_mv_generated_on"),
+    # PINT AE field 5: eight 1/0 flags (free zone, deemed supply, margin scheme, summary invoice,
+    # continuous supply, disclosed agent billing, e-commerce, exports). Blank = Micro Vista Settings.
+    dict(_mv, fieldname="custom_mv_transaction_type", label="Transaction Type", fieldtype="Data", length=8,
+         insert_after="custom_mv_generated_on", read_only=0, allow_on_submit=0,
+         description="8 digits of 1/0, e.g. 00000000. Blank uses the code in Micro Vista Settings."),
+    # PINT AE field 9 (UNCL 4461). Blank = Micro Vista Settings.
+    dict(_mv, fieldname="custom_mv_payment_means", label="Payment Means", fieldtype="Select",
+         options="\n10 - In cash\n20 - Cheque\n30 - Credit transfer\n31 - Debit transfer"
+                 "\n42 - Payment to bank account\n48 - Bank card\n49 - Direct debit",
+         insert_after="custom_mv_transaction_type", read_only=0, allow_on_submit=0,
+         description="Blank uses the code in Micro Vista Settings."),
     dict(_mv, fieldname="custom_mv_remark", label="Remark", fieldtype="Small Text", insert_after="custom_mv_transaction_type"),
 ]
 
@@ -95,10 +105,22 @@ def make_custom_fields():
                  "no_copy": 1, "allow_on_submit": 1, "insert_after": "bill_date"},
             ],
             "Address": [dict(company_link, insert_after="address_type")],
+            # PINT AE field 41: UN/ECE Recommendation 20 unit code per UOM.
+            "UOM": [{"fieldname": "custom_mv_unit_code", "label": "E-Invoice Unit Code (UN/ECE)",
+                     "fieldtype": "Data", "insert_after": "uom_name",
+                     "description": "e.g. H87 piece, KGM kilogram, MTR metre, LTR litre, HUR hour. "
+                                    "Blank uses the code in Micro Vista Settings."}],
             "Contact": [dict(company_link, insert_after="company_name")],
         },
         update=True,
     )
+    # PINT AE fields 19 and 28 (country subdivision). ERPNext's UAE regional setup adds this
+    # field only when a UAE company is created; add the same field if it is missing.
+    if not frappe.get_meta("Address").has_field("emirate"):
+        create_custom_fields({"Address": [{
+            "fieldname": "emirate", "label": "Emirate", "fieldtype": "Select", "insert_after": "state",
+            "options": "\nAbu Dhabi\nAjman\nDubai\nFujairah\nRas Al Khaimah\nSharjah\nUmm Al Quwain",
+        }]})
 
 
 def make_roles():
