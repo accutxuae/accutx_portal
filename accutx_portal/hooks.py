@@ -46,6 +46,8 @@ has_permission = {
 # --- Micro Vista e-invoicing ---------------------------------------------------
 doctype_js = {
     "Sales Invoice": "public/js/sales_invoice.js",
+    "Customer": "public/js/einvoice_party.js",
+    "Supplier": "public/js/einvoice_party.js",
 }
 scheduler_events = {
     "cron": {
