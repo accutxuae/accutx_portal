@@ -45,6 +45,19 @@ def _unit_code(uom):
     return (frappe.db.get_value("UOM", uom, "custom_mv_unit_code") or "").strip().upper() or None
 
 
+CUSTOMER_EINVOICE_FIELDS = (
+    "custom_buyer_category", "custom_uae_vat_registered", "custom_peppol_registered", "custom_trn",
+    "custom_peppol_tin", "custom_legal_registration_id", "custom_legal_registration_type",
+    "custom_licence_issuing_authority", "custom_passport_issuing_country",
+)
+
+
+def _customer_einvoice(customer):
+    meta = frappe.get_meta("Customer")
+    fields = ["tax_id", "customer_type"] + [f for f in CUSTOMER_EINVOICE_FIELDS if meta.has_field(f)]
+    return frappe.db.get_value("Customer", customer, fields, as_dict=True) or {}
+
+
 def build_sales_invoice(si, st):
     sign = -1 if si.is_return else 1  # noqa: F841  (amounts are sent as absolute values)
     caddr = _address(si.company_address or _first_linked_address("Company", si.company))
@@ -53,7 +66,16 @@ def build_sales_invoice(si, st):
         or frappe.db.get_value("Customer", si.customer, "customer_primary_address")
         or _first_linked_address("Customer", si.customer)
     )
-    buyer_trn = (si.tax_id or frappe.db.get_value("Customer", si.customer, "tax_id") or "").strip()
+    cust = _customer_einvoice(si.customer)
+    if cust.get("custom_uae_vat_registered"):
+        # Classified customer (E-Invoicing tab): Tax ID does not replace TRN.
+        buyer_trn = (cust.get("custom_trn") or "").strip() if cust.get("custom_uae_vat_registered") == "Yes" else ""
+    else:
+        buyer_trn = (si.tax_id or cust.get("tax_id") or "").strip()
+    if cust.get("custom_peppol_registered"):
+        buyer_tin = (cust.get("custom_peppol_tin") or "").strip() if cust.get("custom_peppol_registered") == "Yes" else ""
+    else:
+        buyer_tin = buyer_trn[:10] if len(buyer_trn) >= 10 else ""
     seller_trn = (si.company_tax_id or frappe.db.get_value("Company", si.company, "tax_id") or "").strip()
 
     inv_rate = sum(flt(t.rate) for t in si.taxes if t.charge_type == "On Net Total")
@@ -150,9 +172,14 @@ def build_sales_invoice(si, st):
             "buyerName": si.customer_name,
             "buyerCode": si.customer,
             "vatIdentifier": buyer_trn or None,
-            "tin": buyer_trn[:10] if len(buyer_trn) >= 10 else None,
-            "electronicAddress": buyer_trn[:10] if len(buyer_trn) >= 10 else None,
-            "electronicAddressSchemeIdentifier": (st.electronic_address_scheme or "0235") if len(buyer_trn) >= 10 else None,
+            "tin": buyer_tin or None,
+            "electronicAddress": buyer_tin or None,
+            "electronicAddressSchemeIdentifier": (st.electronic_address_scheme or "0235") if buyer_tin else None,
+            "legalRegistrationIdentifier": cust.get("custom_legal_registration_id") or None,
+            "legalRegistrationIdentifierType": cust.get("custom_legal_registration_type") or None,
+            "authorityName": cust.get("custom_licence_issuing_authority") or None,
+            "passportIssuingCountryCode": (frappe.db.get_value("Country", cust.get("custom_passport_issuing_country"), "code") or "").upper() or None
+            if cust.get("custom_passport_issuing_country") else None,
             "addressLine1": baddr.address_line1 if baddr else None,
             "addressLine2": baddr.address_line2 if baddr else None,
             "city": baddr.city if baddr else None,

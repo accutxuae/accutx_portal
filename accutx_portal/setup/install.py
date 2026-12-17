@@ -128,8 +128,16 @@ def make_einvoice_mandatory():
     """Mark the master-data fields a UAE e-invoice needs (PINT AE) as required on the forms."""
     from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
-    for dt in ("Customer", "Supplier"):
-        # PINT AE 22-24 (buyer) / 15 (seller on inbound): the TRN
+    from accutx_portal.einvoice.customer_rules import CUSTOMER_FIELDS
+
+    create_custom_fields({"Customer": CUSTOMER_FIELDS}, update=True)
+    # Customer rules follow the validation proposal (E-Invoicing tab): Tax ID does not
+    # replace TRN and is no longer required on Customer.
+    frappe.db.delete("Property Setter", {"doc_type": "Customer", "field_name": "tax_id",
+                                         "property": ["in", ["reqd", "label", "description"]]})
+    frappe.clear_cache(doctype="Customer")
+    for dt in ("Supplier",):
+        # PINT AE seller on inbound invoices: the TRN
         make_property_setter(dt, "tax_id", "reqd", "1", "Check", validate_fields_for_doctype=False)
         make_property_setter(dt, "tax_id", "label", "Tax ID (TRN)", "Data", validate_fields_for_doctype=False)
         make_property_setter(dt, "tax_id", "description",

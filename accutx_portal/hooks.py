@@ -23,7 +23,7 @@ doc_events = {
         "before_submit": "accutx_portal.einvoice.mandatory.validate_sales_invoice",
         "on_submit": "accutx_portal.einvoice.outbound.queue_sales_invoice",
     },
-    "Customer": _stamp,
+    "Customer": dict(_stamp, validate="accutx_portal.einvoice.customer_rules.validate_customer"),
     "Supplier": _stamp,
     "Item": _stamp,
     "Address": _stamp,

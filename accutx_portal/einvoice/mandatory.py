@@ -119,6 +119,35 @@ def missing_fields(body):
     return missing
 
 
+def _num(m):
+    return int(m.split(".", 1)[0])
+
+
+def invoice_missing(si, body):
+    """missing_fields, adjusted for the customer's e-invoicing classification (proposal page 1)."""
+    from accutx_portal.einvoice.customer_rules import customer_missing
+    from accutx_portal.einvoice.payload import _customer_einvoice
+
+    missing = missing_fields(body)
+    cust = _customer_einvoice(si.customer)
+    ctype, cat = cust.get("customer_type"), cust.get("custom_buyer_category")
+    if ctype == "Individual" or (ctype == "Company" and cat == "B2C"):
+        # B2C and individual sales are outside the buyer identifier checks.
+        return [m for m in missing if _num(m) not in (22, 23, 24)]
+    if ctype == "Company" and not cat and frappe.get_meta("Customer").has_field("custom_buyer_category"):
+        missing.append(f"21. Buyer Category on customer {si.customer} (E-Invoicing tab)")
+    if cust.get("custom_peppol_registered") == "No":
+        missing = [m for m in missing if _num(m) not in (22, 23)]
+    if cust.get("custom_uae_vat_registered") == "No":
+        missing = [m for m in missing if _num(m) != 24]
+    if ctype == "Company" and cat in ("B2B", "B2G"):
+        cdoc = frappe.get_doc("Customer", si.customer)
+        for label, why in customer_missing(cdoc):
+            missing.append(f"24. {label} on customer {si.customer}: {why}")
+    missing.sort(key=_num)
+    return missing
+
+
 def validate_sales_invoice(doc, method=None):
     """Sales Invoice before_submit: refuse to submit an invoice Micro Vista would reject
     for a missing mandatory field, when Micro Vista is enabled for its company."""
@@ -128,7 +157,7 @@ def validate_sales_invoice(doc, method=None):
 
     st = frappe.get_doc("Micro Vista Settings", doc.company)
     body = build_sales_invoice(doc, st)
-    missing = missing_fields(body)
+    missing = invoice_missing(doc, body)
     ttype = body["invoice"].get("invoiceTransactionTypeCode") or ""
     if ttype and not re.fullmatch(r"[01]{8}", ttype):
         missing.append(f"5. Invoice transaction type code must be 8 digits of 1 or 0, not {ttype}")
@@ -158,11 +187,18 @@ def party_missing(doctype, name):
     doc = frappe.get_doc(doctype, name)
     doc.check_permission("read")
     missing = []
-    if not (doc.tax_id or "").strip():
+    if doctype == "Customer":
+        from accutx_portal.einvoice.customer_rules import customer_missing
+
+        missing = [f"{label} ({why})" for label, why in customer_missing(doc)]
+        if doc.customer_type != "Company" or doc.get("custom_buyer_category") not in ("B2B", "B2G"):
+            return missing
+    elif not (doc.tax_id or "").strip():
         missing.append(_("Tax ID (TRN)"))
     addr_name = _party_address(doctype, name)
     if not addr_name:
-        missing.append(_("Address (Address Line 1, City, Emirate, Country)"))
+        if doctype == "Supplier":
+            missing.append(_("Address (Address Line 1, City, Emirate, Country)"))
         return missing
     addr = frappe.get_doc("Address", addr_name)
     for field, label in (("address_line1", "Address Line 1"), ("city", "City"), ("country", "Country")):
