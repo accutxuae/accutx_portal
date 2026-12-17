@@ -1,0 +1,134 @@
+"""The 51 mandatory fields of a PINT AE Tax eInvoice (UAE eInvoicing Programme,
+MoF "Mandatory Fields in a PINT AE Tax eInvoice"), checked on the Micro Vista
+request body built by payload.build_sales_invoice before it is sent.
+
+Fields 7 (Business process type), 8 (Specification identifier), 16 and 25
+(Seller and buyer tax scheme code) have fixed values and are not part of
+Micro Vista's InvoiceRequestModel: Micro Vista fills them. Field 12 (Seller
+electronic identifier) is the fixed scheme 0235. They are checked here only
+where the request body carries them.
+"""
+
+import frappe
+from frappe import _
+
+# (number in the MoF list, label, section, key in the request body)
+HEADER_FIELDS = [
+    (1, "Invoice number", "invoice", "invoiceNumber"),
+    (2, "Invoice date", "invoice", "invoiceIssueDate"),
+    (3, "Invoice type code", "invoice", "invoiceTypeCode"),
+    (4, "Invoice currency code", "invoice", "invoiceCurrencyCode"),
+    (5, "Invoice transaction type code", "invoice", "invoiceTransactionTypeCode"),
+    (9, "Payment means type code", "payment", "paymentMeansTypeCode"),
+    (10, "Seller name", "seller", "name"),
+    (11, "Seller electronic address (TIN in Micro Vista Settings)", "seller", "electronicAddress"),
+    (12, "Seller electronic identifier", "seller", "electronicaddressScheme"),
+    (13, "Seller legal registration identifier (Micro Vista Settings)", "seller", "legalRegistrationIdentifier"),
+    (14, "Seller legal registration identifier type (Micro Vista Settings)", "seller", "legalRegistrationIdentifierType"),
+    (15, "Seller tax identifier (Company Tax ID / TRN)", "seller", "vatIdentifier"),
+    (17, "Seller address line 1 (Company Address)", "seller", "addressLine1"),
+    (18, "Seller city (Company Address)", "seller", "city"),
+    (19, "Seller country subdivision (emirate in the Company Address State or City)", "seller", "uaeStateCodes"),
+    (20, "Seller country code (Company Address Country)", "seller", "countryCode"),
+    (21, "Buyer name", "buyer", "buyerName"),
+    (22, "Buyer electronic address (customer TRN)", "buyer", "electronicAddress"),
+    (23, "Buyer electronic identifier (customer TRN)", "buyer", "electronicAddressSchemeIdentifier"),
+    (24, "Buyer tax identifier (customer Tax ID / TRN)", "buyer", "vatIdentifier"),
+    (26, "Buyer address line 1 (Customer Address)", "buyer", "addressLine1"),
+    (27, "Buyer city (Customer Address)", "buyer", "city"),
+    (29, "Buyer country code (Customer Address Country)", "buyer", "countryCode"),
+    (30, "Sum of invoice line net amount", "invoiceDetail", "sumOfInvoiceLineNetAmount"),
+    (31, "Invoice total amount without tax", "invoiceDetail", "invoiceTotalAmountWithoutTax"),
+    (32, "Invoice total tax amount", "invoiceDetail", "invoiceTotalTaxAmount"),
+    (33, "Invoice total amount with tax", "invoiceDetail", "invoiceTotalAmountWithTax"),
+    (34, "Amount due for payment", "invoiceDetail", "amountDueForPayment"),
+]
+
+LINE_FIELDS = [
+    (39, "Invoice line identifier", "invoiceLineIdentifier"),
+    (40, "Invoiced quantity", "invoicedQuantity"),
+    (41, "Unit of measure code", "invoicedQuantityUnitOfMeasureCode"),
+    (42, "Invoice line net amount", "invoiceLineNetAmount"),
+    (43, "Item net price", "itemNetPrice"),
+    (44, "Item gross price", "itemGrossPrice"),
+    (45, "Item price base quantity", "itemPriceBaseQuantity"),
+    (46, "Invoiced item tax category code", "invoicedItemTaxCategoryCode"),
+    (47, "Invoiced item tax rate", "invoicedItemTaxRate"),
+    (48, "VAT line amount in AED", "vatLineAmountInAED"),
+    (49, "Invoice line amount in AED", "invoiceLineAmountInAED"),
+    (50, "Item name", "itemName"),
+    (51, "Item description", "itemDescription"),
+]
+
+# (taxable key, tax amount key, category code key, rate key or None)
+TAX_BREAKDOWN = [
+    ("taxableStandardRate", "taxAmountStandardRate", "taxCategoryCodeStandardRate", "taxCategoryRateStandardRate"),
+    ("taxableZeroRated", "taxAmountZeroRated", "taxCategoryCodeZeroRated", None),
+    ("taxableExempt", "taxAmountExempt", "taxCategoryCodeExempted", None),
+    ("taxableNotSubject", "taxAmountNotSubject", "taxCategoryCodeNotSubjectToVAT", None),
+]
+
+TAX_INVOICE_CODE = "380"
+
+
+def _blank(v):
+    return v is None or (isinstance(v, str) and not v.strip())
+
+
+def missing_fields(body):
+    """Return the mandatory PINT AE fields that are empty in a Micro Vista request body."""
+    missing = []
+    for no, label, section, key in HEADER_FIELDS:
+        if _blank((body.get(section) or {}).get(key)):
+            missing.append(f"{no}. {label}")
+
+    inv = body.get("invoice") or {}
+    pay = body.get("payment") or {}
+    buyer = body.get("buyer") or {}
+    # 6. Payment due date: a credit note has none of its own.
+    if inv.get("invoiceTypeCode") == TAX_INVOICE_CODE and _blank(pay.get("paymentDueDate")):
+        missing.append("6. Payment due date")
+    # 28. Buyer country subdivision: an emirate for a UAE buyer.
+    if (buyer.get("countryCode") or "").upper() == "AE" and _blank(buyer.get("uaeStateCodes")):
+        missing.append("28. Buyer country subdivision (emirate in the Customer Address State or City)")
+
+    # 35-38. Tax breakdown: every category used needs its code, and the standard rate its rate.
+    det = body.get("invoiceDetail") or {}
+    used = [row for row in TAX_BREAKDOWN if det.get(row[0])]
+    if not used:
+        missing.append("35. Tax category taxable amount")
+    for taxable, amount, code, rate in used:
+        if _blank(det.get(amount)):
+            missing.append(f"36. Tax category tax amount ({taxable})")
+        if _blank(det.get(code)):
+            missing.append(f"37. Tax category code ({taxable})")
+        if rate and _blank(det.get(rate)):
+            missing.append(f"38. Tax category rate ({taxable})")
+
+    items = body.get("items") or []
+    if not items:
+        missing.append("39. Invoice line identifier (the invoice has no items)")
+    for line in items:
+        ref = line.get("invoiceLineIdentifier") or "?"
+        for no, label, key in LINE_FIELDS:
+            if _blank(line.get(key)):
+                missing.append(f"{no}. {label} (row {ref})")
+    missing.sort(key=lambda m: int(m.split(".", 1)[0]))  # in the MoF list's order
+    return missing
+
+
+def validate_sales_invoice(doc, method=None):
+    """Sales Invoice before_submit: refuse to submit an invoice Micro Vista would reject
+    for a missing mandatory field, when Micro Vista is enabled for its company."""
+    if not frappe.db.get_value("Micro Vista Settings", doc.company, "enabled"):
+        return
+    from accutx_portal.einvoice.payload import build_sales_invoice
+
+    st = frappe.get_doc("Micro Vista Settings", doc.company)
+    missing = missing_fields(build_sales_invoice(doc, st))
+    if missing:
+        frappe.throw(
+            _("This invoice is missing fields that are mandatory for a UAE e-invoice (PINT AE):")
+            + "<br><br>" + "<br>".join(frappe.utils.escape_html(m) for m in missing),
+            title=_("E-Invoice mandatory fields missing"),
+        )
