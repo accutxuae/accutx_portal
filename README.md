@@ -12,7 +12,11 @@ Self-service customer portal for UAE e-invoicing on ERPNext v15. Many customers 
    A default User Permission limits the user to their own Company.
 4. **Micro Vista Settings**: one record per Company. The API fields are placeholders until Microvista's API docs arrive.
 5. **Sales Invoice Series**: each customer sets their own invoice number prefix (e.g. `INV-.YYYY.-`), number of digits and last number used, plus an optional separate credit note series. Behind it is one Frappe *Document Naming Rule* per company (condition `company = <their company>`), created and updated by the app. Portal users never get Document Naming Settings, because that screen is shared by every company on the site and its counter is reserved to System Manager. The running number does not restart each year; set Last Number Used to 0 in January if you want that.
-6. **Workspace** "Accutx Portal" has shortcuts to the doctypes above. A shortcut is only shown when the user has access to that doctype.
+6. **E-invoice credits**: each company has Total Credits on Micro Vista Settings (default 300, only System Manager can change it). Credits Used = Sales Invoices + Inbound Invoices, and the portal banner shows both numbers.
+   - *Sales Invoices*: every sales invoice or credit note generated in Micro Vista (validate-only checks are free).
+   - *Inbound Invoices*: counted from Micro Vista itself (its purchase invoice list), not from the Inbound E-Invoices saved on the site. It counts every invoice Micro Vista received for the company's TRN since *Count Credits From* (defaults to when the settings were created). The count is refreshed by the inbound job every 10 minutes, or straight away with *Recount Credits Used* on the settings form.
+   - When no credits are left, sending and inbound fetching pause and resume on their own after a top-up.
+7. **Workspace** "Accutx Portal" has shortcuts to the doctypes above. A shortcut is only shown when the user has access to that doctype.
 
 ## Isolation
 - Custom `company` Link fields are added to Customer, Supplier, Item, Address and Contact, and filled automatically from the user's default Company. An Item's defaults are tied to the same Company.

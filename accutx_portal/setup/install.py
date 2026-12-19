@@ -3,6 +3,7 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
+from accutx_portal.einvoice import credits
 
 ROLE_SALES = "Portal Sales User"
 ROLE_PURCHASE = "Portal Purchase User"
@@ -225,6 +226,12 @@ def backfill_credits():
         "update `tabMicro Vista Settings` set einvoice_credits = 300 where einvoice_credits is null"
     )
     frappe.db.sql("update `tabMicro Vista Settings` set credits_used = 0 where credits_used is null")
+    # Inbound invoices Micro Vista received before a company's settings existed use no credit.
+    frappe.db.sql("update `tabMicro Vista Settings` set credits_count_from = creation where credits_count_from is null")
+    # Split of credits used. The inbound part is counted from Micro Vista by the next inbound run.
+    for company in frappe.get_all("Micro Vista Settings", filters={"inbound_count_synced": ["is", "not set"]}, pluck="name"):
+        frappe.db.set_value("Micro Vista Settings", company, "sales_credits_used",
+                            credits.sales_count(company), update_modified=False)
 
 
 def make_role_profiles():
