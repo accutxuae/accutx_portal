@@ -1,6 +1,7 @@
 """Inbound (purchase) e-invoicing. Ported from accutxerp's tested Server Scripts
 "Micro Vista - Fetch Inbound", "Inbound E-Invoice - Create Purchase Invoice" and
-"Inbound E-Invoice - Match Purchase Invoice", made per company. Suppliers and
+"Inbound E-Invoice - Match Purchase Invoice", made per company, with the
+Purchase Order link and Purchase Receipt creation the accutxerp buttons had. Suppliers and
 items are only matched within the receiving company.
 """
 
@@ -204,8 +205,123 @@ def _vat_account(company):
     return (rows[0].account_head, rows[0].cost_center) if rows else (None, None)
 
 
+def _check_purchase_order(src, purchase_order):
+    po = frappe.get_doc("Purchase Order", purchase_order)
+    po.check_permission("read")
+    if po.docstatus != 1:
+        frappe.throw(_("Purchase Order {0} must be submitted").format(po.name))
+    if po.company != src.company:
+        frappe.throw(_("{0} belongs to {1}, the e-invoice to {2}").format(po.name, po.company, src.company))
+    if src.supplier and po.supplier != src.supplier:
+        frappe.throw(_("{0} is for supplier {1}, the e-invoice is for {2}").format(po.name, po.supplier, src.supplier))
+    if po.status in ("Closed", "On Hold"):
+        frappe.throw(_("Purchase Order {0} is {1}").format(po.name, po.status))
+    return po
+
+
+def _order_lines(po, done_field):
+    """Open qty per Purchase Order line, in order. done_field: received_qty for receipts,
+    and the qty already billed (from billed_amt) for invoices."""
+    lines = []
+    for r in po.items:
+        if done_field == "received_qty":
+            done = flt(r.received_qty)
+        else:
+            done = flt(r.billed_amt) / flt(r.rate) if flt(r.rate) else 0
+        lines.append({"row": r, "open": max(flt(r.qty) - done, 0)})
+    return lines
+
+
+def _take_order_line(lines, item_code, qty):
+    """First Purchase Order line for this item with qty left; falls back to any line for the item."""
+    match = next((l for l in lines if l["row"].item_code == item_code and l["open"] > 0), None) \
+        or next((l for l in lines if l["row"].item_code == item_code), None)
+    if match:
+        match["open"] -= flt(qty)
+        return match["row"]
+    return None
+
+
+def _uom_from_order(row, it, po_row):
+    """Use the order line's UOM (and its conversion factor) unless the e-invoice line names another UOM."""
+    if not it.uom or it.uom == po_row.uom:
+        row.update({"uom": po_row.uom, "conversion_factor": po_row.conversion_factor})
+
+
 @frappe.whitelist(methods=["POST"])
-def create_purchase_invoice(name):
+def link_purchase_order(name, purchase_order=None):
+    """Set (or clear, with no purchase_order) the Purchase Order of an Inbound E-Invoice."""
+    src = frappe.get_doc("Inbound E-Invoice", name)
+    src.check_permission("write")
+    if src.invoice_type == "Credit Note":
+        frappe.throw(_("A credit note is not linked to a Purchase Order"))
+    if src.purchase_invoice and frappe.db.exists("Purchase Invoice", src.purchase_invoice):
+        frappe.throw(_("Already linked to {0}").format(src.purchase_invoice))
+    if not purchase_order:
+        src.db_set("purchase_order", None)
+        return None
+    po = _check_purchase_order(src, purchase_order)
+    src.purchase_order = po.name
+    if not src.supplier:
+        src.supplier = po.supplier
+    src.save()  # re-runs validate, so the status follows a supplier taken from the order
+    src.add_comment("Comment", f"Linked to Purchase Order {po.name}")
+    return po.name
+
+
+@frappe.whitelist(methods=["POST"])
+def create_purchase_receipt(name, purchase_order=None):
+    """Inbound E-Invoice -> draft Purchase Receipt, lines linked to the Purchase Order if one is set."""
+    src = frappe.get_doc("Inbound E-Invoice", name)
+    src.check_permission("write")
+    if src.invoice_type == "Credit Note":
+        frappe.throw(_("Make a Purchase Receipt only from an invoice, not a credit note"))
+    if src.purchase_receipt and frappe.db.get_value("Purchase Receipt", src.purchase_receipt, "docstatus") in (0, 1):
+        frappe.throw(_("Already linked to Purchase Receipt {0}").format(src.purchase_receipt))
+    if src.purchase_invoice and frappe.db.exists("Purchase Invoice", src.purchase_invoice):
+        frappe.throw(_("Already linked to {0}").format(src.purchase_invoice))
+    if src.status not in ("Ready", "Completed"):
+        frappe.throw(_("Set the supplier and map every item first (status must be Ready)."))
+    if purchase_order:
+        link_purchase_order(name, purchase_order)
+        src.reload()
+    po = _check_purchase_order(src, src.purchase_order) if src.purchase_order else None
+    lines = _order_lines(po, "received_qty") if po else []
+
+    pr = frappe.new_doc("Purchase Receipt")
+    pr.update({"supplier": src.supplier, "company": src.company, "currency": src.currency or "AED",
+               "supplier_delivery_note": src.invoice_number})
+    if po and po.get("set_warehouse"):
+        pr.set_warehouse = po.set_warehouse
+    for it in src.items:
+        row = {"item_code": it.item_code, "qty": flt(it.qty), "rate": it.rate,
+               "uom": it.uom or frappe.db.get_value("Item", it.item_code, "stock_uom"), "description": it.description}
+        po_row = _take_order_line(lines, it.item_code, it.qty) if po else None
+        if po_row:
+            row.update({"purchase_order": po.name, "purchase_order_item": po_row.name, "warehouse": po_row.warehouse})
+            _uom_from_order(row, it, po_row)
+        pr.append("items", row)
+    _add_vat(pr, src, 1)
+    pr.insert()
+    src.db_set("purchase_receipt", pr.name)
+    src.add_comment("Comment", f"Purchase Receipt {pr.name} created")
+    return pr.name
+
+
+def _add_vat(doc, src, sign):
+    vat_acc, vat_cc = _vat_account(src.company)
+    if flt(src.tax_total) and vat_acc:
+        doc.append("taxes", {
+            "charge_type": "Actual", "account_head": vat_acc, "cost_center": vat_cc,
+            "description": "VAT as per supplier e-invoice " + (src.invoice_number or ""),
+            "tax_amount": sign * flt(src.tax_total), "category": "Total", "add_deduct_tax": "Add",
+        })
+    elif flt(src.tax_total):
+        frappe.msgprint(_("No VAT account found. Set one in Micro Vista Settings, then add the VAT row manually."), indicator="orange")
+
+
+@frappe.whitelist(methods=["POST"])
+def create_purchase_invoice(name, purchase_order=None):
     """Inbound E-Invoice -> draft Purchase Invoice (or Debit Note for a credit note)."""
     src = frappe.get_doc("Inbound E-Invoice", name)
     src.check_permission("write")
@@ -218,6 +334,21 @@ def create_purchase_invoice(name):
                                                      "company": src.company, "docstatus": ["<", 2], "is_return": int(is_cn)}, "name")
     if dup:
         frappe.throw(_("Purchase Invoice {0} already has supplier invoice no {1}. Use Match in the reconciliation report instead.").format(dup, src.invoice_number))
+    if purchase_order and not is_cn:
+        link_purchase_order(name, purchase_order)
+        src.reload()
+
+    # Lines come from the Purchase Receipt when there is one, else from the Purchase Order.
+    pr = None
+    if not is_cn and src.purchase_receipt:
+        pr = frappe.get_doc("Purchase Receipt", src.purchase_receipt)
+        if pr.docstatus == 2:
+            pr = None
+        elif pr.docstatus != 1:
+            frappe.throw(_("Submit Purchase Receipt {0} first, then create the Purchase Invoice.").format(pr.name))
+    po = _check_purchase_order(src, src.purchase_order) if (not is_cn and not pr and src.purchase_order) else None
+    po_lines = _order_lines(po, "billed") if po else []
+    pr_lines = [{"row": r, "open": flt(r.qty)} for r in pr.items] if pr else []
 
     pi = frappe.new_doc("Purchase Invoice")
     pi.update({"supplier": src.supplier, "company": src.company, "currency": src.currency or "AED",
@@ -226,19 +357,23 @@ def create_purchase_invoice(name):
         pi.is_return = 1
         pi.return_against = src.original_purchase_invoice
     for it in src.items:
-        pi.append("items", {
+        row = {
             "item_code": it.item_code, "qty": (-1 if is_cn else 1) * flt(it.qty), "rate": it.rate,
             "uom": it.uom or frappe.db.get_value("Item", it.item_code, "stock_uom"), "description": it.description,
-        })
-    vat_acc, vat_cc = _vat_account(src.company)
-    if flt(src.tax_total) and vat_acc:
-        pi.append("taxes", {
-            "charge_type": "Actual", "account_head": vat_acc, "cost_center": vat_cc,
-            "description": "VAT as per supplier e-invoice " + (src.invoice_number or ""),
-            "tax_amount": (-1 if is_cn else 1) * flt(src.tax_total), "category": "Total", "add_deduct_tax": "Add",
-        })
-    elif flt(src.tax_total):
-        frappe.msgprint(_("No VAT account found. Set one in Micro Vista Settings, then add the VAT row manually."), indicator="orange")
+        }
+        if pr:
+            pr_row = _take_order_line(pr_lines, it.item_code, it.qty)
+            if pr_row:
+                row.update({"purchase_receipt": pr.name, "pr_detail": pr_row.name, "uom": pr_row.uom,
+                            "conversion_factor": pr_row.conversion_factor, "warehouse": pr_row.warehouse,
+                            "purchase_order": pr_row.purchase_order, "po_detail": pr_row.purchase_order_item})
+        elif po:
+            po_row = _take_order_line(po_lines, it.item_code, it.qty)
+            if po_row:
+                row.update({"purchase_order": po.name, "po_detail": po_row.name})
+                _uom_from_order(row, it, po_row)
+        pi.append("items", row)
+    _add_vat(pi, src, -1 if is_cn else 1)
     pi.insert()
     src.db_set({"purchase_invoice": pi.name, "status": "Completed"})
     return pi.name

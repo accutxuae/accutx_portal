@@ -6,7 +6,7 @@ from frappe.utils import flt
 
 class InboundEInvoice(Document):
     def validate(self):
-        # Ported from accutxerp "Inbound E-Invoice - Before Save" (tested), minus Purchase Order/Receipt.
+        # Ported from accutxerp "Inbound E-Invoice - Before Save" (tested).
         all_mapped = True
         for it in self.items:
             it.mapping_status = "Mapped" if it.item_code else "Unmapped"
@@ -22,6 +22,12 @@ class InboundEInvoice(Document):
                  "company": self.company, "docstatus": 1, "is_return": 0},
                 "name",
             )
+        if self.purchase_order and self.has_value_changed("purchase_order"):
+            from accutx_portal.einvoice.inbound import _check_purchase_order
+            if self.invoice_type == "Credit Note":
+                frappe.throw(_("A credit note is not linked to a Purchase Order"))
+            po = _check_purchase_order(self, self.purchase_order)
+            self.supplier = self.supplier or po.supplier
         self.fill_totals_from_items()
         if self.status in ("New", "Needs Review", "Ready"):
             ok = (self.supplier and all_mapped and len(self.items) > 0
