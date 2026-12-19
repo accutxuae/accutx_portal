@@ -48,7 +48,7 @@ $(document).on("app_ready", function () {
   var portalMenus = [];
   if (canSell) portalMenus.push(["Sales", [["Sales Invoices", "sales-invoice"], ["Credit Notes", { dt: "Sales Invoice", f: { is_return: 1 } }], "-", ["Customers", "customer"], ["Items", "item"]]]);
   if (canBuy) portalMenus.push(["Purchases", [["Inbound E-Invoices", "inbound-e-invoice"], ["Needs Review", { dt: "Inbound E-Invoice", f: { status: "Needs Review" } }], ["Reconciliation", "query-report/Inbound E-Invoice Reconciliation"], "-", ["Purchase Invoices", "purchase-invoice"], ["Debit Notes", { dt: "Purchase Invoice", f: { is_return: 1 } }], "-", ["Suppliers", "supplier"]]]);
-  if (canSell) portalMenus.push(["Configuration", [["Micro Vista Settings", "micro-vista-settings"]]]);
+  if (canSell) portalMenus.push(["Configuration", [["Micro Vista Settings", "micro-vista-settings"], ["Sales Invoice Series", "sales-invoice-series"]]]);
   var PORTAL_APP = { id: "portal", title: "E-Invoicing Portal", ws: PORTAL_WS, c: "#C8161E",
     icon: "M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7",
     roles: PORTAL_ROLES, mods: ["Accutx Portal"], menus: portalMenus };
@@ -178,7 +178,7 @@ $(document).on("app_ready", function () {
   var DT_APP = { "Employee": "hr", "Department": "hr", "Designation": "hr", "Holiday List": "hr", "Branch": "hr", "Employee Grade": "hr",
     "DocType": "build", "Customize Form": "build", "Custom Field": "build", "Client Script": "build", "Server Script": "build", "Report": "build",
     "File": "tools", "Workspace": "build", "Quality Inspection": "quality",
-    "Micro Vista Settings": "portal", "Portal Signup": "portal" };
+    "Micro Vista Settings": "portal", "Sales Invoice Series": "portal", "Portal Signup": "portal" };
   window.AX_APPS = APPS;
   window.AX_ICON = function (path, size) {
     return '<svg viewBox="0 0 24 24" width="' + (size || 24) + '" height="' + (size || 24) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
@@ -292,12 +292,13 @@ $(document).on("app_ready", function () {
     '#ax-portal-hero .ax-credits .ax-cr-num{font-size:30px;font-weight:700;line-height:1.1;color:#fff}',
     '#ax-portal-hero .ax-credits .ax-cr-lbl{font-size:13px;font-weight:600;color:#fff;margin-top:2px}',
     '#ax-portal-hero .ax-credits .ax-cr-sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:4px}',
+    '#ax-portal-hero .ax-credits .ax-cr-split{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.3);font-size:12px;color:rgba(255,255,255,.9)}',
     '#ax-portal-hero .ax-credits.ax-low{background:#fff7e6;border-color:#f5c26b}',
     '#ax-portal-hero .ax-credits.ax-low .ax-cr-num,#ax-portal-hero .ax-credits.ax-low .ax-cr-lbl{color:#92400e}',
-    '#ax-portal-hero .ax-credits.ax-low .ax-cr-sub{color:#a16207}',
+    '#ax-portal-hero .ax-credits.ax-low .ax-cr-sub,#ax-portal-hero .ax-credits.ax-low .ax-cr-split{color:#a16207;border-color:#f5c26b}',
     '#ax-portal-hero .ax-credits.ax-out{background:#fff;border-color:#fecaca}',
     '#ax-portal-hero .ax-credits.ax-out .ax-cr-num,#ax-portal-hero .ax-credits.ax-out .ax-cr-lbl{color:#b91c1c}',
-    '#ax-portal-hero .ax-credits.ax-out .ax-cr-sub{color:#991b1b}',
+    '#ax-portal-hero .ax-credits.ax-out .ax-cr-sub,#ax-portal-hero .ax-credits.ax-out .ax-cr-split{color:#991b1b;border-color:#fecaca}',
     '@media (min-width:768px){#ax-portal-hero{padding-right:260px!important}}',
     '@media (max-width:767px){#ax-portal-hero .ax-credits{position:static;transform:none;margin-top:16px;text-align:left}}',
     '#ax-portal-hero .ax-hero-btns a.ax-ghost{background:rgba(255,255,255,.16);color:#fff!important;box-shadow:none;border:1px solid rgba(255,255,255,.35)}',
@@ -420,7 +421,7 @@ $(document).on("app_ready", function () {
   var SC = {
     "Sales Invoice": ["#1D4ED8", I.accounts], "Purchase Invoice": ["#C2410C", I.buying],
     "Item": ["#0E7490", I.stock], "Customer": ["#15803D", I.users], "Supplier": ["#7E22CE", I.users],
-    "Micro Vista Settings": ["#334155", I.settings], "Inbound E-Invoice": ["#BE185D", I.integ],
+    "Micro Vista Settings": ["#334155", I.settings], "Sales Invoice Series": ["#475569", I.settings], "Inbound E-Invoice": ["#BE185D", I.integ],
     "Inbound E-Invoices": ["#BE185D", I.integ], "Needs Review": ["#A16207", I.integ], "Reconciliation": ["#0F766E", I.accounts]
   };
   var CYCLE = ["#1D4ED8", "#C2410C", "#0E7490", "#15803D", "#7E22CE", "#BE185D", "#A16207", "#0F766E"];
@@ -477,6 +478,12 @@ $(document).on("app_ready", function () {
         box.appendChild(mk("div", "ax-cr-lbl", __("E-invoice credits left")));
         box.appendChild(mk("div", "ax-cr-sub", c.remaining <= 0 ? __("Sending paused. Contact Accutx to top up.")
           : __("{0} used of {1}", [c.used, c.total])));
+        // what the used credits went on; the inbound number is Micro Vista's own count
+        var split = mk("div", "ax-cr-split");
+        split.appendChild(mk("span", null, __("Sales Invoices: {0}", [c.sales || 0])));
+        split.appendChild(mk("span", null, __("Inbound Invoices: {0}", [c.inbound_checked ? (c.inbound || 0) : "…"])));
+        if (c.inbound_checked) split.title = __("Inbound count from Micro Vista, checked {0}", [frappe.datetime.str_to_user(c.inbound_checked)]);
+        box.appendChild(split);
       },
       error: function () {} });
   }
