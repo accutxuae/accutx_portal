@@ -1,7 +1,9 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import now_datetime
 
+COUNT_FIELDS = ("credits_used", "sales_credits_used", "inbound_credits_used", "inbound_count_synced")
 LEGAL_TYPES = ("Commercial/Trade license", "Emirates ID", "Passport", "Cabinet decision")
 
 
@@ -11,9 +13,12 @@ class MicroVistaSettings(Document):
         return (self.einvoice_credits or 0) - (self.credits_used or 0)
 
     def validate(self):
-        # credits_used only moves through accutx_portal.einvoice.credits.consume(); never from a form save
+        # The used-credit counts only move through accutx_portal.einvoice.credits; never from a form save
         if not self.is_new():
-            self.credits_used = frappe.db.get_value(self.doctype, self.name, "credits_used") or 0
+            for f, v in zip(COUNT_FIELDS, frappe.db.get_value(self.doctype, self.name, COUNT_FIELDS)):
+                self.set(f, v or (None if f == "inbound_count_synced" else 0))
+        if not self.credits_count_from:
+            self.credits_count_from = self.creation or now_datetime()
         self.base_url = (self.base_url or "").strip().rstrip("/")
         self.api_version = (self.api_version or "").strip().lstrip("vV")
         if self.api_version and not self.api_version.replace(".", "").isdigit():

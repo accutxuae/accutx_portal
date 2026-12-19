@@ -6,12 +6,14 @@ items are only matched within the receiving company.
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, flt, nowdate
+from frappe.utils import add_days, cint, flt, get_datetime, nowdate
 
 from accutx_portal.einvoice import credits
 from accutx_portal.einvoice.client import MicroVistaClient, MicroVistaError, enabled_settings
 
 MAX_NEW_PER_RUN = 5  # the sandbox is slow; save a few per run, commit each
+COUNT_PAGE_SIZE = 500
+COUNT_MAX_PAGES = 40
 
 
 def fetch_inbound_all():
@@ -38,12 +40,45 @@ def _item_for(company, supplier, seller_code, name):
     return code
 
 
+def sandbox_inbound_count(client, company_trn, since):
+    """Inbound e-invoices Micro Vista has received for this TRN since `since`.
+
+    Micro Vista filters fromDate/toDate on the date it received (generated) the invoice.
+    The list is per TIN and can hold other TRNs, so only rows whose buyer TRN is the
+    company's own are counted, the same rule fetch_inbound uses. pageStart is a page index.
+    """
+    body = {"tin": client.st.tin, "fromDate": get_datetime(since).strftime("%Y-%m-%dT%H:%M:%S"),
+            "toDate": f"{add_days(nowdate(), 1)}T23:59:59", "pageSize": COUNT_PAGE_SIZE}
+    ids, seen = set(), 0
+    for page in range(COUNT_MAX_PAGES):
+        res = client.einvoice("get-purchase-invoice-details", json=dict(body, pageStart=page))
+        d = res.get("data") if isinstance(res, dict) else None
+        rows = (d.get("paginationData") if isinstance(d, dict) else d) or []
+        if not isinstance(rows, list) or not rows:
+            break
+        for r in rows:
+            if isinstance(r, dict) and r.get("invoiceMasterId") and (r.get("buyerTRN") or "").strip() == company_trn:
+                ids.add(r["invoiceMasterId"])
+        seen += len(rows)
+        total = cint(rows[0].get("totalCount")) if isinstance(rows[0], dict) else 0
+        if len(rows) < COUNT_PAGE_SIZE or (total and seen >= total):
+            break
+    return len(ids)
+
+
 def fetch_inbound(company):
     st = frappe.get_doc("Micro Vista Settings", company)
     client = MicroVistaClient(st)
     company_trn = (frappe.db.get_value("Company", company, "tax_id") or "").strip()
     if not (client.ready and company_trn):
         return
+    # Inbound credits are counted from Micro Vista's own list, before saving anything new.
+    try:
+        credits.refresh(company, client)
+        frappe.db.commit()
+    except Exception:
+        frappe.db.rollback()
+        frappe.log_error(f"Micro Vista credit count error ({company})")
     try:
         if not client.token():
             return
@@ -80,8 +115,8 @@ def fetch_inbound(company):
             data = one.get("data") if isinstance(one, dict) else None
             if not isinstance(data, dict):
                 continue
+            # no credit consumed here: it was counted from Micro Vista's list in credits.refresh()
             _make_inbound(company, r, mid, data).insert(ignore_permissions=True)
-            credits.consume(company)
             frappe.db.commit()
             created += 1
         except Exception:

@@ -292,12 +292,13 @@ $(document).on("app_ready", function () {
     '#ax-portal-hero .ax-credits .ax-cr-num{font-size:30px;font-weight:700;line-height:1.1;color:#fff}',
     '#ax-portal-hero .ax-credits .ax-cr-lbl{font-size:13px;font-weight:600;color:#fff;margin-top:2px}',
     '#ax-portal-hero .ax-credits .ax-cr-sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:4px}',
+    '#ax-portal-hero .ax-credits .ax-cr-split{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.3);font-size:12px;color:rgba(255,255,255,.9)}',
     '#ax-portal-hero .ax-credits.ax-low{background:#fff7e6;border-color:#f5c26b}',
     '#ax-portal-hero .ax-credits.ax-low .ax-cr-num,#ax-portal-hero .ax-credits.ax-low .ax-cr-lbl{color:#92400e}',
-    '#ax-portal-hero .ax-credits.ax-low .ax-cr-sub{color:#a16207}',
+    '#ax-portal-hero .ax-credits.ax-low .ax-cr-sub,#ax-portal-hero .ax-credits.ax-low .ax-cr-split{color:#a16207;border-color:#f5c26b}',
     '#ax-portal-hero .ax-credits.ax-out{background:#fff;border-color:#fecaca}',
     '#ax-portal-hero .ax-credits.ax-out .ax-cr-num,#ax-portal-hero .ax-credits.ax-out .ax-cr-lbl{color:#b91c1c}',
-    '#ax-portal-hero .ax-credits.ax-out .ax-cr-sub{color:#991b1b}',
+    '#ax-portal-hero .ax-credits.ax-out .ax-cr-sub,#ax-portal-hero .ax-credits.ax-out .ax-cr-split{color:#991b1b;border-color:#fecaca}',
     '@media (min-width:768px){#ax-portal-hero{padding-right:260px!important}}',
     '@media (max-width:767px){#ax-portal-hero .ax-credits{position:static;transform:none;margin-top:16px;text-align:left}}',
     '#ax-portal-hero .ax-hero-btns a.ax-ghost{background:rgba(255,255,255,.16);color:#fff!important;box-shadow:none;border:1px solid rgba(255,255,255,.35)}',
@@ -477,6 +478,12 @@ $(document).on("app_ready", function () {
         box.appendChild(mk("div", "ax-cr-lbl", __("E-invoice credits left")));
         box.appendChild(mk("div", "ax-cr-sub", c.remaining <= 0 ? __("Sending paused. Contact Accutx to top up.")
           : __("{0} used of {1}", [c.used, c.total])));
+        // what the used credits went on; the inbound number is Micro Vista's own count
+        var split = mk("div", "ax-cr-split");
+        split.appendChild(mk("span", null, __("Sales Invoices: {0}", [c.sales || 0])));
+        split.appendChild(mk("span", null, __("Inbound Invoices: {0}", [c.inbound_checked ? (c.inbound || 0) : "…"])));
+        if (c.inbound_checked) split.title = __("Inbound count from Micro Vista, checked {0}", [frappe.datetime.str_to_user(c.inbound_checked)]);
+        box.appendChild(split);
       },
       error: function () {} });
   }
