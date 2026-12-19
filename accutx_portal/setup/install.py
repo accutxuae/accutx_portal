@@ -35,6 +35,9 @@ SUPPORT_READ = [
     "Purchase Taxes and Charges Template", "Item Tax Template",
     "Mode of Payment", "Payment Terms Template", "Fiscal Year", "Brand",
     "Country", "Tax Category",
+    # The Purchase Invoice form reads Buying Settings (maintain_same_rate) on every refresh;
+    # without read access portal users get "No permission for Buying Settings".
+    "Buying Settings",
 ]
 
 FULL = ["read", "write", "create", "submit", "cancel", "print", "email", "report", "export"]
