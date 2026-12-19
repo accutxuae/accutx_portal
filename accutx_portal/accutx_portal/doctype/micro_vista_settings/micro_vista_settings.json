@@ -5,7 +5,7 @@
  "istable": 0,
  "issingle": 0,
  "engine": "InnoDB",
- "modified": "2026-12-16 03:00:00.000000",
+ "modified": "2026-12-19 07:30:00.000000",
  "owner": "Administrator",
  "track_changes": 1,
  "sort_field": "creation",
@@ -223,7 +223,7 @@
    "default": "300",
    "permlevel": 1,
    "non_negative": 1,
-   "description": "Each sales e-invoice sent and each inbound e-invoice received uses one credit. Raise this number to top up."
+   "description": "Each sales e-invoice or credit note sent, and each inbound e-invoice Micro Vista receives for this company's TRN from Count Credits From, uses one credit. Raise this number to top up."
   },
   {
    "fieldname": "column_break_credits",
@@ -236,7 +236,8 @@
    "default": "0",
    "read_only": 1,
    "permlevel": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "description": "Used by Sales Invoices + used by Inbound Invoices."
   },
   {
    "fieldname": "credits_remaining",
@@ -246,6 +247,51 @@
    "permlevel": 1,
    "no_copy": 1,
    "is_virtual": 1
+  },
+  {
+   "fieldname": "credits_count_from",
+   "fieldtype": "Datetime",
+   "label": "Count Credits From",
+   "permlevel": 1,
+   "no_copy": 1,
+   "description": "Inbound e-invoices Micro Vista received before this time use no credit. Set automatically when the record is created."
+  },
+  {
+   "fieldname": "section_credit_usage",
+   "fieldtype": "Section Break",
+   "label": "Credits Used By"
+  },
+  {
+   "fieldname": "sales_credits_used",
+   "fieldtype": "Int",
+   "label": "Sales Invoices",
+   "default": "0",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1,
+   "description": "Sales invoices and credit notes generated in Micro Vista."
+  },
+  {
+   "fieldname": "column_break_credit_usage",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "inbound_credits_used",
+   "fieldtype": "Int",
+   "label": "Inbound Invoices",
+   "default": "0",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1,
+   "description": "Counted from Micro Vista: inbound e-invoices received for this company's TRN since Count Credits From."
+  },
+  {
+   "fieldname": "inbound_count_synced",
+   "fieldtype": "Datetime",
+   "label": "Inbound Count Checked At",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
   }
  ],
  "permissions": [
