@@ -2,3 +2,4 @@
 
 [post_model_sync]
 accutx_portal.patches.grant_buying_settings_read
+accutx_portal.patches.grant_purchase_receipt_order

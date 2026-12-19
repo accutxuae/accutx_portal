@@ -3,7 +3,7 @@
  "module": "Accutx Portal",
  "custom": 0,
  "engine": "InnoDB",
- "modified": "2026-12-15 18:00:00.000000",
+ "modified": "2026-12-19 12:00:00.000000",
  "owner": "Administrator",
  "sort_field": "creation",
  "sort_order": "DESC",
@@ -100,6 +100,24 @@
    "options": "Purchase Invoice",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "purchase_order",
+   "label": "Purchase Order",
+   "fieldtype": "Link",
+   "options": "Purchase Order",
+   "no_copy": 1,
+   "depends_on": "eval:doc.invoice_type!='Credit Note'",
+   "description": "Optional. Lines are linked to this order when the Purchase Receipt or Purchase Invoice is made."
+  },
+  {
+   "fieldname": "purchase_receipt",
+   "label": "Purchase Receipt",
+   "fieldtype": "Link",
+   "options": "Purchase Receipt",
+   "no_copy": 1,
+   "read_only": 1,
+   "depends_on": "eval:doc.invoice_type!='Credit Note'"
   },
   {
    "fieldname": "section_cn",
@@ -257,6 +275,8 @@
   "supplier",
   "currency",
   "purchase_invoice",
+  "purchase_order",
+  "purchase_receipt",
   "section_cn",
   "preceding_invoice_number",
   "original_purchase_invoice",

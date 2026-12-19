@@ -24,6 +24,9 @@ SALES_DOCTYPES = {
 }
 PURCHASE_DOCTYPES = {
     "Purchase Invoice": "full",
+    # Inbound e-invoices link to a Purchase Order and can make a Purchase Receipt.
+    "Purchase Order": "full",
+    "Purchase Receipt": "full",
     "Supplier": "edit",
     "Inbound E-Invoice": "edit",
 }
@@ -38,6 +41,8 @@ SUPPORT_READ = [
     # The Purchase Invoice form reads Buying Settings (maintain_same_rate) on every refresh;
     # without read access portal users get "No permission for Buying Settings".
     "Buying Settings",
+    # The Purchase Receipt form reads Stock Settings the same way.
+    "Stock Settings",
 ]
 
 FULL = ["read", "write", "create", "submit", "cancel", "print", "email", "report", "export"]
