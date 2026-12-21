@@ -113,6 +113,9 @@ def missing_fields(body):
     for line in items:
         ref = line.get("invoiceLineIdentifier") or "?"
         for no, label, key in LINE_FIELDS:
+            # A 'Not subject to VAT' (O) line has no VAT rate (BR-O-05), so 47 does not apply.
+            if key == "invoicedItemTaxRate" and line.get("invoicedItemTaxCategoryCode") == "O":
+                continue
             if _blank(line.get(key)):
                 missing.append(f"{no}. {label} (row {ref})")
         # PINT AE ibr-184/185/186-ae: codes required by the item type (set on the Item master)

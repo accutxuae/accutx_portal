@@ -135,7 +135,8 @@ def build_sales_invoice(si, st):
             "invoicedQuantityUnitOfMeasureCode": _unit_code(it.uom) or st.unit_code or "H87",
             "invoiceLineNetAmount": net,
             "invoicedItemTaxCategoryCode": cat,
-            "invoicedItemTaxRate": rate,
+            # PINT AE / EN 16931 BR-O-05: a 'Not subject to VAT' (O) line must not carry a VAT rate.
+            "invoicedItemTaxRate": None if cat == "O" else rate,
             "vatLineAmount": vat,
             "invoiceLineAmountInAED": abs(flt(it.base_net_amount)),
             "vatLineAmountInAED": round(vat * flt(si.conversion_rate or 1), 2),
