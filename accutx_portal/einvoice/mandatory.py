@@ -113,6 +113,9 @@ def missing_fields(body):
     for line in items:
         ref = line.get("invoiceLineIdentifier") or "?"
         for no, label, key in LINE_FIELDS:
+            # A 'Not subject to VAT' (O) line has no VAT rate (BR-O-05), so 47 does not apply.
+            if key == "invoicedItemTaxRate" and line.get("invoicedItemTaxCategoryCode") == "O":
+                continue
             if _blank(line.get(key)):
                 missing.append(f"{no}. {label} (row {ref})")
         # PINT AE ibr-184/185/186-ae: codes required by the item type (set on the Item master)
@@ -154,6 +157,24 @@ def invoice_missing(si, body):
     return missing
 
 
+def vat_missing(doc, body):
+    """VAT must be chosen on every line: 5%, zero-rated or exempt.
+
+    Without a VAT row a line goes to Micro Vista as 'Not subject to VAT' (O), which
+    is almost always a forgotten Sales Taxes and Charges Template (INV-00003).
+    """
+    rows = [line.get("invoiceLineIdentifier") or "?" for line in body.get("items") or []
+            if line.get("invoicedItemTaxCategoryCode") == "O"]
+    if not rows:
+        return []
+    has_vat_row = any(t.charge_type == "On Net Total" for t in doc.taxes or [])
+    if not has_vat_row:
+        return ["37. VAT: select a Sales Taxes and Charges Template (UAE VAT 5%, "
+                "UAE VAT Zero or UAE VAT Exempted) in the Taxes and Charges section"]
+    return [f"46. VAT category for row {r}: the 0% VAT row's account must name Zero or Exempt, "
+            "or mark the item Zero Rated / Exempt" for r in rows]
+
+
 def validate_sales_invoice(doc, method=None):
     """Sales Invoice before_submit: refuse to submit an invoice Micro Vista would reject
     for a missing mandatory field, when Micro Vista is enabled for its company."""
@@ -164,6 +185,7 @@ def validate_sales_invoice(doc, method=None):
     st = frappe.get_doc("Micro Vista Settings", doc.company)
     body = build_sales_invoice(doc, st)
     missing = invoice_missing(doc, body)
+    missing += vat_missing(doc, body)
     ttype = body["invoice"].get("invoiceTransactionTypeCode") or ""
     if ttype and not re.fullmatch(r"[01]{8}", ttype):
         missing.append(f"5. Invoice transaction type code must be 8 digits of 1 or 0, not {ttype}")
