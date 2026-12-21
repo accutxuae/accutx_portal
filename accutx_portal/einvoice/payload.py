@@ -82,6 +82,24 @@ def _item_codes(it):
     return itype, hs or None, (sac or (hs if itype == "S" else "")) or None
 
 
+def vat_zero_category(si):
+    """VAT category of a 0% line that is not flagged zero-rated or exempt on the item.
+
+    The "UAE VAT Zero" and "UAE VAT Exempted" templates both charge 0%, so the
+    VAT row's account or description says which one it is: Z or E. A 0% VAT row
+    that names neither, or no VAT row at all, is O (Not subject to VAT).
+    """
+    for t in si.taxes or []:
+        if t.charge_type != "On Net Total" or flt(t.rate):
+            continue
+        text = " ".join(str(t.get(f) or "") for f in ("account_head", "description")).lower()
+        if "exempt" in text:
+            return "E"
+        if "zero" in text:
+            return "Z"
+    return "O"
+
+
 def build_sales_invoice(si, st):
     sign = -1 if si.is_return else 1  # noqa: F841  (amounts are sent as absolute values)
     caddr = _address(si.company_address or _first_linked_address("Company", si.company))
@@ -103,13 +121,14 @@ def build_sales_invoice(si, st):
     seller_trn = (si.company_tax_id or frappe.db.get_value("Company", si.company, "tax_id") or "").strip()
 
     inv_rate = sum(flt(t.rate) for t in si.taxes if t.charge_type == "On Net Total")
+    zero_cat = vat_zero_category(si)
 
     items = []
     taxable = {"S": 0.0, "Z": 0.0, "E": 0.0, "O": 0.0}
     taxamt = {"S": 0.0, "Z": 0.0, "E": 0.0, "O": 0.0}
     for it in si.items:
         rate = it.get("tax_rate") or inv_rate
-        cat = "E" if it.get("is_exempt") else ("Z" if it.get("is_zero_rated") else ("S" if rate else "O"))
+        cat = "E" if it.get("is_exempt") else ("Z" if it.get("is_zero_rated") else ("S" if rate else zero_cat))
         if cat != "S":
             rate = 0
         net = abs(flt(it.net_amount))
